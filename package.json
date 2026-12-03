@@ -1,3 +1,4 @@
+
 {
   "name": "my-vtu-backend",
   "version": "1.0.0",
@@ -12,6 +13,7 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "firebase-admin": "^13.0.2",
-    "axios": "^1.7.9"
+    "axios": "^1.7.9",
+    "bcryptjs": "^3.0.2"
   }
 }
