@@ -1,0 +1,577 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0759db">
+<title>Create Account - My VTU</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(145deg, #0648bd, #087bfa);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 16px;
+    color: #172033;
+}
+
+.container {
+    width: 100%;
+    max-width: 430px;
+}
+
+.brand {
+    text-align: center;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.logo {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 12px;
+    background: white;
+    color: #0759db;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 29px;
+    font-weight: 900;
+    box-shadow: 0 8px 25px rgba(0,0,0,.15);
+}
+
+.brand h1 {
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.brand p {
+    margin-top: 7px;
+    font-size: 13px;
+    color: #e4efff;
+}
+
+.card {
+    background: white;
+    padding: 30px 24px;
+    border-radius: 22px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.18);
+}
+
+.card h2 {
+    font-size: 23px;
+    margin-bottom: 7px;
+    color: #172033;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: #7b8495;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #344054;
+}
+
+.input-wrap {
+    position: relative;
+}
+
+.field input {
+    width: 100%;
+    height: 52px;
+    padding: 0 14px;
+    border: 1px solid #dce2ec;
+    border-radius: 11px;
+    outline: none;
+    font-size: 14px;
+    color: #172033;
+    background: #fbfcff;
+    transition: .2s;
+}
+
+.field input:focus {
+    border-color: #0759db;
+    box-shadow: 0 0 0 3px rgba(7,89,219,.09);
+    background: white;
+}
+
+.field input::placeholder {
+    color: #a4acba;
+}
+
+.password-input {
+    padding-right: 65px !important;
+}
+
+.toggle {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: none;
+    color: #0759db;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.phone-note {
+    font-size: 11px;
+    color: #8791a2;
+    margin-top: 7px;
+}
+
+.terms {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #687386;
+    margin: 20px 0;
+}
+
+.terms input {
+    margin-top: 3px;
+    accent-color: #0759db;
+}
+
+.terms a {
+    color: #0759db;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.submit-btn {
+    width: 100%;
+    height: 53px;
+    background: linear-gradient(100deg, #0759db, #087bfa);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(7,89,219,.2);
+}
+
+.submit-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 17px;
+}
+
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #c62828;
+}
+
+.message.success {
+    display: block;
+    background: #e9f9ef;
+    color: #168344;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 23px;
+    font-size: 13px;
+    color: #687386;
+}
+
+.login-link a {
+    color: #0759db;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.footer {
+    text-align: center;
+    color: #e4efff;
+    font-size: 11px;
+    margin-top: 22px;
+}
+
+@media(max-width:360px) {
+    .card {
+        padding: 25px 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="brand">
+        <div class="logo">M</div>
+        <h1>My VTU</h1>
+        <p>Connect More. Spend Less.</p>
+    </div>
+
+    <div class="card">
+
+        <h2>Create Account</h2>
+        <p class="subtitle">
+            Join My VTU and enjoy convenient digital services.
+        </p>
+
+        <div id="message" class="message"></div>
+
+        <form id="registerForm">
+
+            <div class="field">
+                <label for="fullName">Full Name</label>
+                <input
+                    type="text"
+                    id="fullName"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    minlength="2"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="08012345678"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    required
+                >
+                <p class="phone-note">
+                    Enter your Nigerian phone number.
+                </p>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <div class="input-wrap">
+                    <input
+                        type="password"
+                        id="password"
+                        class="password-input"
+                        placeholder="Create a password"
+                        minlength="6"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="toggle"
+                        onclick="togglePassword('password', this)"
+                    >Show</button>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="confirmPassword">Confirm Password</label>
+                <div class="input-wrap">
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        class="password-input"
+                        placeholder="Enter password again"
+                        minlength="6"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="toggle"
+                        onclick="togglePassword('confirmPassword', this)"
+                    >Show</button>
+                </div>
+            </div>
+
+            <label class="terms">
+                <input type="checkbox" id="agree" required>
+                <span>
+                    I agree to the
+                    <a href="terms.html">Terms and Conditions</a>
+                    and
+                    <a href="privacy.html">Privacy Policy</a>.
+                </span>
+            </label>
+
+            <button
+                type="submit"
+                class="submit-btn"
+                id="submitBtn"
+            >
+                Create Account
+            </button>
+
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="login.html">Log In</a>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        © 2026 My VTU. All rights reserved.
+    </div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import { getAuth, signInWithCustomToken }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+// =====================================
+// FIREBASE CONFIGURATION
+// Replace these placeholder values with
+// the configuration from your firebase.js
+// =====================================
+
+const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_AUTH_DOMAIN",
+    projectId: "my-vtu-beb49",
+    storageBucket: "YOUR_STORAGE_BUCKET",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// =====================================
+// MY VTU BACKEND
+// =====================================
+
+const API_URL = "https://my-vtu-2kyj.vercel.app";
+
+// =====================================
+// PASSWORD VISIBILITY
+// =====================================
+
+window.togglePassword = function(id, button) {
+    const input = document.getElementById(id);
+
+    if (input.type === "password") {
+        input.type = "text";
+        button.textContent = "Hide";
+    } else {
+        input.type = "password";
+        button.textContent = "Show";
+    }
+};
+
+// =====================================
+// MESSAGE DISPLAY
+// =====================================
+
+function showMessage(message, type) {
+    const box = document.getElementById("message");
+
+    box.textContent = message;
+    box.className = "message " + type;
+}
+
+// =====================================
+// PHONE NORMALIZATION
+// =====================================
+
+function normalizePhone(phone) {
+    let value = phone.replace(/[\s-]/g, "");
+
+    if (/^0[789][01]\d{8}$/.test(value)) {
+        return "+234" + value.substring(1);
+    }
+
+    if (/^\+234[789][01]\d{8}$/.test(value)) {
+        return value;
+    }
+
+    return null;
+}
+
+// =====================================
+// REGISTRATION
+// =====================================
+
+document.getElementById("registerForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const button = document.getElementById("submitBtn");
+
+    const fullName =
+        document.getElementById("fullName").value.trim();
+
+    const rawPhone =
+        document.getElementById("phone").value;
+
+    const password =
+        document.getElementById("password").value;
+
+    const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+    const phone = normalizePhone(rawPhone);
+
+    if (!phone) {
+        showMessage(
+            "Enter a valid Nigerian phone number.",
+            "error"
+        );
+        return;
+    }
+
+    if (fullName.length < 2) {
+        showMessage(
+            "Enter your full name.",
+            "error"
+        );
+        return;
+    }
+
+    if (password.length < 6) {
+        showMessage(
+            "Password must contain at least 6 characters.",
+            "error"
+        );
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showMessage(
+            "Your passwords do not match.",
+            "error"
+        );
+        return;
+    }
+
+    if (!document.getElementById("agree").checked) {
+        showMessage(
+            "Please accept the Terms and Conditions.",
+            "error"
+        );
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating Account...";
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/api/auth/register",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    fullName: fullName,
+                    phone: phone,
+                    password: password
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            if (response.status === 409) {
+                showMessage(
+                    "This phone number is already registered. Please log in.",
+                    "error"
+                );
+            } else {
+                showMessage(
+                    result.message || "Registration failed.",
+                    "error"
+                );
+            }
+
+            return;
+        }
+
+        if (!result.customToken) {
+            throw new Error("Login session was not returned.");
+        }
+
+        // Exchange Firebase custom token for a signed-in session
+        await signInWithCustomToken(auth, result.customToken);
+
+        showMessage(
+            "Account created successfully! Opening your dashboard...",
+            "success"
+        );
+
+        setTimeout(() => {
+            window.location.href = "dashboard.html";
+        }, 1200);
+
+    } catch (error) {
+
+        console.error("Registration error:", error);
+
+        showMessage(
+            "Unable to create your account. Please try again.",
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Create Account";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
