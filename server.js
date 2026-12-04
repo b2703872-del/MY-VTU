@@ -12,7 +12,10 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "20kb" }));
 
-// Firebase Admin connection
+// =====================================
+// FIREBASE ADMIN CONNECTION
+// =====================================
+
 let firebaseConnected = false;
 let firebaseError = null;
 
@@ -55,12 +58,16 @@ try {
 
 const db = () => admin.firestore();
 const users = () => db().collection("users");
+const auth = () => admin.auth();
 
-// Normalize Nigerian phone numbers
+// =====================================
+// PHONE NUMBER VALIDATION
+// =====================================
+
 function normalizePhone(phone) {
   if (typeof phone !== "string") return null;
 
-  const value = phone.replace(/\s+/g, "");
+  const value = phone.replace(/[\s-]/g, "");
 
   if (/^\+234[789][01]\d{8}$/.test(value)) {
     return value;
@@ -73,7 +80,10 @@ function normalizePhone(phone) {
   return null;
 }
 
-// Verify Firebase login token
+// =====================================
+// AUTHENTICATION MIDDLEWARE
+// =====================================
+
 async function requireAuth(req, res, next) {
   try {
     if (!firebaseConnected) {
@@ -84,6 +94,7 @@ async function requireAuth(req, res, next) {
     }
 
     const header = req.headers.authorization || "";
+
     const token = header.startsWith("Bearer ")
       ? header.substring(7)
       : null;
@@ -95,7 +106,8 @@ async function requireAuth(req, res, next) {
       });
     }
 
-    req.user = await admin.auth().verifyIdToken(token, true);
+    req.user = await auth().verifyIdToken(token, true);
+
     next();
 
   } catch (error) {
@@ -106,23 +118,35 @@ async function requireAuth(req, res, next) {
   }
 }
 
-// Verify PIN and enforce temporary lockout
+// =====================================
+// PIN VERIFICATION
+// =====================================
+
 async function verifyPurchasePin(uid, pin) {
   if (!/^\d{4}$/.test(String(pin || ""))) {
-    return { success: false, message: "Enter your 4-digit PIN" };
+    return {
+      success: false,
+      message: "Enter your 4-digit PIN"
+    };
   }
 
   const ref = users().doc(uid);
   const snapshot = await ref.get();
 
   if (!snapshot.exists) {
-    return { success: false, message: "Account not found" };
+    return {
+      success: false,
+      message: "Account not found"
+    };
   }
 
   const user = snapshot.data();
 
   if (!user.purchasePinHash) {
-    return { success: false, message: "Purchase PIN has not been set" };
+    return {
+      success: false,
+      message: "Purchase PIN has not been set"
+    };
   }
 
   const lockedUntil = user.pinLockedUntil || 0;
@@ -155,7 +179,7 @@ async function verifyPurchasePin(uid, pin) {
       success: false,
       locked,
       message: locked
-        ? "Too many incorrect attempts. PIN locked for 15 minutes."
+        ? "PIN locked for 15 minutes"
         : "Incorrect PIN"
     };
   }
@@ -168,22 +192,28 @@ async function verifyPurchasePin(uid, pin) {
   return { success: true };
 }
 
-// Homepage
+// =====================================
+// HOME AND HEALTH CHECK
+// =====================================
+
 app.get("/", (req, res) => {
   res.json({
     success: true,
-    message: "My VTU Backend is running"
+    service: "My VTU API",
+    status: "online"
   });
 });
 
-// Health check
 app.get("/api/health", async (req, res) => {
   try {
     if (!firebaseConnected) {
-      throw new Error(firebaseError || "Firebase is not connected");
+      throw new Error(firebaseError || "Firebase unavailable");
     }
 
-    await db().collection("_health_check").limit(1).get();
+    await db()
+      .collection("_health_check")
+      .limit(1)
+      .get();
 
     res.json({
       success: true,
@@ -202,9 +232,49 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
+// =====================================
+// CHECK EXISTING PHONE NUMBER
+// =====================================
+
+app.post("/api/auth/check-phone", async (req, res) => {
+  try {
+    const phoneNumber = normalizePhone(req.body.phone);
+
+    if (!phoneNumber) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid Nigerian phone number"
+      });
+    }
+
+    const result = await users()
+      .where("phoneNumber", "==", phoneNumber)
+      .limit(1)
+      .get();
+
+    res.json({
+      success: true,
+      exists: !result.empty
+    });
+
+  } catch (error) {
+    console.error("Phone check error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Could not check phone number"
+    });
+  }
+});
+
+// =====================================
 // REGISTER
-// Requires a Firebase ID token obtained after SMS verification
+// No OTP and no purchase PIN
+// =====================================
+
 app.post("/api/auth/register", async (req, res) => {
+  let createdUid = null;
+
   try {
     if (!firebaseConnected) {
       return res.status(503).json({
@@ -213,16 +283,24 @@ app.post("/api/auth/register", async (req, res) => {
       });
     }
 
-    const { idToken, fullName, password, pin } = req.body;
+    const { fullName, phone, password } = req.body;
 
-    if (!idToken || !fullName || !password || !pin) {
+    const phoneNumber = normalizePhone(phone);
+
+    if (
+      typeof fullName !== "string" ||
+      typeof password !== "string" ||
+      !phoneNumber
+    ) {
       return res.status(400).json({
         success: false,
-        message: "All registration fields are required"
+        message: "Enter your name, valid phone number and password"
       });
     }
 
-    if (fullName.trim().length < 2 || fullName.length > 100) {
+    const cleanName = fullName.trim();
+
+    if (cleanName.length < 2 || cleanName.length > 100) {
       return res.status(400).json({
         success: false,
         message: "Enter a valid full name"
@@ -236,56 +314,88 @@ app.post("/api/auth/register", async (req, res) => {
       });
     }
 
-    if (!/^\d{4}$/.test(String(pin))) {
-      return res.status(400).json({
-        success: false,
-        message: "PIN must contain exactly 4 digits"
-      });
-    }
+    // Check existing Firestore accounts
+    const existing = await users()
+      .where("phoneNumber", "==", phoneNumber)
+      .limit(1)
+      .get();
 
-    const decoded = await admin.auth().verifyIdToken(idToken, true);
-    const phoneNumber = normalizePhone(decoded.phone_number);
-
-    if (!phoneNumber) {
-      return res.status(400).json({
-        success: false,
-        message: "Verified Nigerian phone number required"
-      });
-    }
-
-    const userRef = users().doc(decoded.uid);
-    const existing = await userRef.get();
-
-    if (existing.exists) {
+    if (!existing.empty) {
       return res.status(409).json({
         success: false,
-        message: "This account is already registered. Please log in."
+        message: "Account already exists. Please log in."
       });
     }
 
-    const passwordHash = await bcrypt.hash(password, 12);
-    const purchasePinHash = await bcrypt.hash(String(pin), 12);
+    // Check Firebase Authentication for existing number
+    try {
+      await auth().getUserByPhoneNumber(phoneNumber);
 
-    await userRef.set({
-      uid: decoded.uid,
-      fullName: fullName.trim(),
+      return res.status(409).json({
+        success: false,
+        message: "Phone number already registered. Please log in."
+      });
+
+    } catch (error) {
+      if (error.code !== "auth/user-not-found") {
+        throw error;
+      }
+    }
+
+    // Create Firebase Authentication user
+    const firebaseUser = await auth().createUser({
+      phoneNumber,
+      displayName: cleanName,
+      disabled: false
+    });
+
+    createdUid = firebaseUser.uid;
+
+    // Hash password before saving
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    // Create Firestore customer account
+    await users().doc(createdUid).set({
+      uid: createdUid,
+      fullName: cleanName,
       phoneNumber,
       passwordHash,
-      purchasePinHash,
-      pinFailedAttempts: 0,
-      pinLockedUntil: 0,
       role: "customer",
       status: "active",
+      walletBalance: 0,
+      purchasePinHash: null,
+      pinFailedAttempts: 0,
+      pinLockedUntil: 0,
       createdAt: admin.firestore.FieldValue.serverTimestamp()
     });
 
+    // Create login session
+    const customToken = await auth().createCustomToken(createdUid);
+
     res.status(201).json({
       success: true,
-      message: "My VTU account created successfully"
+      message: "My VTU account created successfully",
+      customToken
     });
 
   } catch (error) {
     console.error("Registration error:", error.message);
+
+    // Roll back Firebase account if Firestore creation failed
+    if (createdUid) {
+      try {
+        await auth().deleteUser(createdUid);
+      } catch (deleteError) {
+        console.error("Account cleanup error:", deleteError.message);
+      }
+    }
+
+    if (error.code === "auth/phone-number-already-exists") {
+      return res.status(409).json({
+        success: false,
+        message: "Phone number already registered. Please log in."
+      });
+    }
 
     res.status(500).json({
       success: false,
@@ -294,7 +404,10 @@ app.post("/api/auth/register", async (req, res) => {
   }
 });
 
-// LOGIN WITH PHONE NUMBER AND PASSWORD
+// =====================================
+// LOGIN WITH PHONE AND PASSWORD
+// =====================================
+
 app.post("/api/auth/login", async (req, res) => {
   try {
     if (!firebaseConnected) {
@@ -307,7 +420,10 @@ app.post("/api/auth/login", async (req, res) => {
     const phoneNumber = normalizePhone(req.body.phone);
     const password = req.body.password;
 
-    if (!phoneNumber || typeof password !== "string") {
+    if (
+      !phoneNumber ||
+      typeof password !== "string"
+    ) {
       return res.status(400).json({
         success: false,
         message: "Enter a valid phone number and password"
@@ -348,7 +464,7 @@ app.post("/api/auth/login", async (req, res) => {
       });
     }
 
-    const customToken = await admin.auth().createCustomToken(
+    const customToken = await auth().createCustomToken(
       userDoc.id
     );
 
@@ -368,7 +484,10 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
+// =====================================
 // VERIFY PURCHASE PIN
+// =====================================
+
 app.post("/api/pin/verify", requireAuth, async (req, res) => {
   try {
     const result = await verifyPurchasePin(
@@ -395,7 +514,10 @@ app.post("/api/pin/verify", requireAuth, async (req, res) => {
   }
 });
 
+// =====================================
 // CHANGE PURCHASE PIN
+// =====================================
+
 app.post("/api/pin/change", requireAuth, async (req, res) => {
   try {
     const { currentPin, newPin } = req.body;
@@ -440,6 +562,9 @@ app.post("/api/pin/change", requireAuth, async (req, res) => {
   }
 });
 
-// Vercel serverless export
+// =====================================
+// SERVERLESS EXPORT FOR VERCEL
+// =====================================
+
 module.exports = app;
-    
+  
