@@ -1,0 +1,635 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0755c9">
+<title>Buy Airtime - My VTU</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7fc;
+    color: #172033;
+    padding-bottom: 35px;
+}
+
+button, input {
+    font: inherit;
+}
+
+.header {
+    background: linear-gradient(135deg, #0645a5, #087cf0);
+    color: white;
+    padding: 22px 20px 27px;
+    border-radius: 0 0 23px 23px;
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+    font-size: 27px;
+}
+
+.header h1 {
+    font-size: 21px;
+}
+
+.header p {
+    margin-top: 10px;
+    font-size: 13px;
+    opacity: .9;
+}
+
+.container {
+    max-width: 550px;
+    margin: 23px auto;
+    padding: 0 17px;
+}
+
+.card {
+    background: white;
+    padding: 21px;
+    border-radius: 17px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.045);
+    margin-bottom: 18px;
+}
+
+.label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.phone-input {
+    width: 100%;
+    border: 1px solid #dce3ee;
+    border-radius: 11px;
+    padding: 16px;
+    font-size: 17px;
+    outline: none;
+}
+
+.phone-input:focus,
+.amount-input:focus {
+    border-color: #075bd5;
+}
+
+.network-box {
+    margin-top: 15px;
+    padding: 14px;
+    background: #f0f6ff;
+    border: 1px solid #dceaff;
+    border-radius: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.network-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.network-icon {
+    width: 39px;
+    height: 39px;
+    background: white;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #075bd5;
+}
+
+.network-name {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.network-status {
+    font-size: 11px;
+    color: #718096;
+    margin-top: 4px;
+}
+
+.detected {
+    color: #16864b;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.amount-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 11px;
+    margin-bottom: 18px;
+}
+
+.amount-option {
+    padding: 15px 5px;
+    background: white;
+    border: 1px solid #dce3ee;
+    border-radius: 11px;
+    color: #27364d;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.amount-option.active {
+    border: 2px solid #075bd5;
+    background: #edf4ff;
+    color: #075bd5;
+}
+
+.amount-input {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #dce3ee;
+    border-radius: 11px;
+    outline: none;
+    font-size: 18px;
+}
+
+.hint {
+    font-size: 11px;
+    color: #8490a3;
+    margin-top: 9px;
+}
+
+.summary {
+    background: #f5f8fd;
+    padding: 16px;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.summary-row:last-child {
+    margin-bottom: 0;
+    padding-top: 12px;
+    border-top: 1px solid #e1e7f0;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.summary-value {
+    font-weight: bold;
+}
+
+.purchase-btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0755c9, #087cf0);
+    color: white;
+    padding: 17px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.purchase-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.notice {
+    text-align: center;
+    font-size: 11px;
+    color: #8490a3;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+.message {
+    display: none;
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #b42318;
+}
+
+.message.success {
+    display: block;
+    background: #eaf8ef;
+    color: #167444;
+}
+
+@media (min-width: 600px) {
+    .container {
+        margin-top: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-top">
+        <a href="dashboard.html" class="back">‹</a>
+        <h1>Buy Airtime</h1>
+    </div>
+    <p>Recharge any supported network quickly and securely.</p>
+</header>
+
+<main class="container">
+
+    <div id="message" class="message"></div>
+
+    <section class="card">
+        <label class="label" for="phone">Phone Number</label>
+
+        <input
+            type="tel"
+            id="phone"
+            class="phone-input"
+            placeholder="Enter 11-digit phone number"
+            maxlength="11"
+            inputmode="numeric"
+            autocomplete="tel"
+        >
+
+        <div class="network-box">
+            <div class="network-left">
+                <div class="network-icon" id="networkIcon">?</div>
+                <div>
+                    <div class="network-name" id="networkName">
+                        Network not detected
+                    </div>
+                    <div class="network-status" id="networkStatus">
+                        Enter a phone number
+                    </div>
+                </div>
+            </div>
+
+            <span class="detected" id="detectedLabel">AUTO</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <label class="label">Select Airtime Amount</label>
+
+        <div class="amount-grid">
+            <button type="button" class="amount-option" data-amount="100">₦100</button>
+            <button type="button" class="amount-option" data-amount="200">₦200</button>
+            <button type="button" class="amount-option" data-amount="500">₦500</button>
+            <button type="button" class="amount-option" data-amount="1000">₦1,000</button>
+            <button type="button" class="amount-option" data-amount="2000">₦2,000</button>
+            <button type="button" class="amount-option" data-amount="5000">₦5,000</button>
+        </div>
+
+        <label class="label" for="amount">Or Enter Custom Amount</label>
+
+        <input
+            type="number"
+            id="amount"
+            class="amount-input"
+            placeholder="Enter amount"
+            min="100"
+            max="50000"
+            step="1"
+            inputmode="numeric"
+        >
+
+        <p class="hint">Minimum ₦100. Maximum ₦50,000.</p>
+    </section>
+
+    <section class="card">
+        <label class="label">Purchase Summary</label>
+
+        <div class="summary">
+            <div class="summary-row">
+                <span>Network</span>
+                <span class="summary-value" id="summaryNetwork">Not selected</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Phone Number</span>
+                <span class="summary-value" id="summaryPhone">Not entered</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Airtime Amount</span>
+                <span class="summary-value" id="summaryAmount">₦0.00</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Total Payment</span>
+                <span class="summary-value" id="summaryTotal">₦0.00</span>
+            </div>
+        </div>
+
+        <button type="button" class="purchase-btn" id="purchaseBtn" disabled>
+            Continue to Purchase
+        </button>
+
+        <p class="notice">
+            Purchases are processed securely through My VTU.
+            Always confirm the phone number before proceeding.
+        </p>
+    </section>
+
+</main>
+
+<script type="module">
+import {
+    auth,
+    onAuthStateChanged
+} from "./firebase.js";
+
+const API_BASE = "https://my-vtu-2kyj.vercel.app";
+
+const phoneInput = document.getElementById("phone");
+const amountInput = document.getElementById("amount");
+const purchaseBtn = document.getElementById("purchaseBtn");
+const messageBox = document.getElementById("message");
+
+let currentUser = null;
+let detectedNetwork = null;
+let selectedAmount = 0;
+let submitting = false;
+
+const prefixes = {
+    MTN: [
+        "07025", "07026", "0703", "0706",
+        "0803", "0806", "0810", "0813",
+        "0814", "0816", "0903", "0906",
+        "0913", "0916"
+    ],
+    Airtel: [
+        "0701", "0708", "0802", "0808",
+        "0812", "0901", "0902", "0907",
+        "0912"
+    ],
+    Glo: [
+        "0705", "0805", "0807", "0811",
+        "0815", "0905", "0915"
+    ]
+};
+
+function formatMoney(value) {
+    return "₦" + Number(value).toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function showMessage(message, type) {
+    messageBox.className = "message " + type;
+    messageBox.textContent = message;
+}
+
+function clearMessage() {
+    messageBox.className = "message";
+    messageBox.textContent = "";
+}
+
+function detectNetwork(phone) {
+    if (phone.length !== 11 || !phone.startsWith("0")) {
+        return null;
+    }
+
+    for (const network of Object.keys(prefixes)) {
+        const found = prefixes[network].some(prefix =>
+            phone.startsWith(prefix)
+        );
+
+        if (found) return network;
+    }
+
+    return null;
+}
+
+function updateNetwork() {
+    const phone = phoneInput.value.trim();
+    detectedNetwork = detectNetwork(phone);
+
+    document.getElementById("networkName").textContent =
+        detectedNetwork || (phone.length === 11
+            ? "Unsupported or unknown network"
+            : "Network not detected");
+
+    document.getElementById("networkStatus").textContent =
+        detectedNetwork
+            ? "Network detected automatically"
+            : "Enter a supported Nigerian number";
+
+    document.getElementById("networkIcon").textContent =
+        detectedNetwork
+            ? detectedNetwork.charAt(0)
+            : "?";
+
+    document.getElementById("detectedLabel").textContent =
+        detectedNetwork ? "DETECTED" : "AUTO";
+
+    document.getElementById("summaryNetwork").textContent =
+        detectedNetwork || "Not selected";
+
+    document.getElementById("summaryPhone").textContent =
+        phone || "Not entered";
+
+    updateSummary();
+}
+
+function updateSummary() {
+    const amount = Number(amountInput.value);
+
+    selectedAmount = Number.isFinite(amount) ? amount : 0;
+
+    document.getElementById("summaryAmount").textContent =
+        formatMoney(selectedAmount);
+
+    document.getElementById("summaryTotal").textContent =
+        formatMoney(selectedAmount);
+
+    const validPhone =
+        /^0[0-9]{10}$/.test(phoneInput.value.trim());
+
+    const validAmount =
+        Number.isInteger(selectedAmount) &&
+        selectedAmount >= 100 &&
+        selectedAmount <= 50000;
+
+    purchaseBtn.disabled =
+        !currentUser ||
+        !detectedNetwork ||
+        !validPhone ||
+        !validAmount ||
+        submitting;
+}
+
+phoneInput.addEventListener("input", () => {
+    phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 11);
+    clearMessage();
+    updateNetwork();
+});
+
+amountInput.addEventListener("input", () => {
+    document.querySelectorAll(".amount-option").forEach(button => {
+        button.classList.toggle(
+            "active",
+            Number(button.dataset.amount) === Number(amountInput.value)
+        );
+    });
+
+    clearMessage();
+    updateSummary();
+});
+
+document.querySelectorAll(".amount-option").forEach(button => {
+    button.addEventListener("click", () => {
+        amountInput.value = button.dataset.amount;
+
+        document.querySelectorAll(".amount-option").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        clearMessage();
+        updateSummary();
+    });
+});
+
+onAuthStateChanged(auth, user => {
+    if (!user) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    currentUser = user;
+    updateSummary();
+});
+
+purchaseBtn.addEventListener("click", async () => {
+    if (!currentUser || submitting) return;
+
+    const phone = phoneInput.value.trim();
+    const amount = Number(amountInput.value);
+
+    if (!/^0[0-9]{10}$/.test(phone)) {
+        showMessage("Enter a valid 11-digit Nigerian phone number.", "error");
+        return;
+    }
+
+    if (!detectedNetwork) {
+        showMessage("We could not identify a supported network. Check the number.", "error");
+        return;
+    }
+
+    if (!Number.isInteger(amount) || amount < 100 || amount > 50000) {
+        showMessage("Enter an amount between ₦100 and ₦50,000.", "error");
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "Confirm Airtime Purchase\n\n" +
+        "Network: " + detectedNetwork + "\n" +
+        "Phone: " + phone + "\n" +
+        "Amount: " + formatMoney(amount) + "\n\n" +
+        "Continue?"
+    );
+
+    if (!confirmed) return;
+
+    submitting = true;
+    purchaseBtn.textContent = "Processing...";
+    purchaseBtn.disabled = true;
+    clearMessage();
+
+    try {
+        const token = await currentUser.getIdToken();
+
+        const response = await fetch(
+            `${API_BASE}/api/airtime/purchase`,
+            {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    phoneNumber: phone,
+                    network: detectedNetwork.toLowerCase(),
+                    amount: amount,
+                    requestId: "AIR-" + Date.now() + "-" +
+                        Math.random().toString(36).slice(2, 8)
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Airtime purchase could not be completed."
+            );
+        }
+
+        showMessage(
+            result.message || "Your airtime request has been received.",
+            "success"
+        );
+
+        phoneInput.value = "";
+        amountInput.value = "";
+
+        document.querySelectorAll(".amount-option").forEach(button => {
+            button.classList.remove("active");
+        });
+
+        updateNetwork();
+
+    } catch (error) {
+        console.error("Airtime purchase error:", error);
+
+        showMessage(
+            error.message ||
+            "Unable to process your purchase. Please try again.",
+            "error"
+        );
+    } finally {
+        submitting = false;
+        purchaseBtn.textContent = "Continue to Purchase";
+        updateSummary();
+    }
+});
+</script>
+
+</body>
+  </html>
+  
