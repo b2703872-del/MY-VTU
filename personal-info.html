@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0759db">
+<title>My VTU - Personal Information</title>
+
+<style>
+:root {
+    --blue:#0759db;
+    --dark:#073b9c;
+    --light:#edf4ff;
+    --bg:#f4f7fc;
+    --text:#17233c;
+    --muted:#77849a;
+    --border:#e2e9f3;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding-bottom:30px;
+}
+
+.header {
+    background:linear-gradient(135deg,#0759db,#073b9c);
+    color:white;
+    padding:22px 20px 30px;
+    border-radius:0 0 25px 25px;
+}
+
+.header-top {
+    display:flex;
+    justify-content:space-between;
+}
+
+.back {
+    color:white;
+    text-decoration:none;
+    font-size:14px;
+}
+
+.brand {
+    font-size:13px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.header h2 {
+    font-size:23px;
+    margin-top:27px;
+}
+
+.header p {
+    color:#dce8ff;
+    font-size:13px;
+    margin-top:8px;
+}
+
+.container {
+    max-width:550px;
+    margin:auto;
+    padding:20px 15px;
+}
+
+.card {
+    background:white;
+    border-radius:17px;
+    padding:20px;
+    box-shadow:0 4px 18px #173c7410;
+    margin-bottom:17px;
+}
+
+.avatar {
+    width:75px;
+    height:75px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#0759db,#073b9c);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-size:29px;
+    font-weight:bold;
+    margin:0 auto 12px;
+}
+
+.profile-heading {
+    text-align:center;
+    font-weight:bold;
+    color:var(--dark);
+    font-size:18px;
+}
+
+.profile-subtitle {
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    margin-top:6px;
+}
+
+.section-title {
+    font-size:16px;
+    font-weight:bold;
+    color:var(--dark);
+    margin-bottom:17px;
+}
+
+label {
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin:17px 0 9px;
+}
+
+input {
+    width:100%;
+    padding:15px;
+    border:1px solid var(--border);
+    border-radius:11px;
+    outline:none;
+    font-size:14px;
+    background:white;
+    color:var(--text);
+}
+
+input:focus {
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px #0759db12;
+}
+
+input:disabled {
+    background:#f2f5fa;
+    color:#66758b;
+}
+
+.helper {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:7px;
+    line-height:1.5;
+}
+
+.readonly {
+    background:#f2f5fa;
+    padding:14px;
+    border-radius:10px;
+    font-size:13px;
+    overflow-wrap:anywhere;
+}
+
+.save-button {
+    width:100%;
+    border:none;
+    border-radius:12px;
+    padding:16px;
+    margin-top:22px;
+    background:var(--blue);
+    color:white;
+    font-size:15px;
+    font-weight:bold;
+}
+
+.save-button:disabled {
+    opacity:.5;
+}
+
+.message {
+    display:none;
+    padding:13px;
+    border-radius:10px;
+    margin-top:15px;
+    font-size:12px;
+    line-height:1.5;
+}
+
+.message.error {
+    display:block;
+    background:#fff0f0;
+    color:#b42318;
+}
+
+.message.success {
+    display:block;
+    background:#eaf7ef;
+    color:#18743b;
+}
+
+.info {
+    background:var(--light);
+    color:#315b9e;
+    padding:14px;
+    border-radius:11px;
+    font-size:12px;
+    line-height:1.6;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-top">
+        <a href="profile.html" class="back">← Back to Profile</a>
+        <span class="brand">MY VTU</span>
+    </div>
+
+    <h2>Personal Information</h2>
+    <p>View and manage your personal account details.</p>
+</header>
+
+<main class="container">
+
+    <section class="card">
+
+        <div class="avatar" id="avatar">M</div>
+
+        <div class="profile-heading" id="displayName">
+            Loading profile...
+        </div>
+
+        <div class="profile-subtitle">
+            My VTU Customer
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <div class="section-title">Basic Information</div>
+
+        <form id="profileForm">
+
+            <label for="fullName">Full Name</label>
+
+            <input
+                type="text"
+                id="fullName"
+                placeholder="Enter your full name"
+                maxlength="60"
+                required
+            >
+
+            <p class="helper">
+                Use the name you want displayed on your My VTU account.
+            </p>
+
+            <label>Phone Number</label>
+
+            <div class="readonly" id="phoneNumber">
+                Loading...
+            </div>
+
+            <p class="helper">
+                Your registered phone number is linked to your account.
+                Contact support if you need to change it.
+            </p>
+
+            <label>Account ID</label>
+
+            <div class="readonly" id="accountId">
+                Loading...
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <button type="submit" class="save-button" id="saveButton">
+                Save Changes
+            </button>
+
+        </form>
+
+    </section>
+
+    <div class="info">
+        🔒 Your account information is private. Never share your password
+        or verification codes with anyone.
+    </div>
+
+</main>
+
+<script type="module">
+
+import { auth, db, onAuthStateChanged }
+from "./firebase.js";
+
+import {
+    doc,
+    getDoc,
+    setDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const form = document.getElementById("profileForm");
+const fullName = document.getElementById("fullName");
+const displayName = document.getElementById("displayName");
+const phoneNumber = document.getElementById("phoneNumber");
+const accountId = document.getElementById("accountId");
+const avatar = document.getElementById("avatar");
+const message = document.getElementById("message");
+const saveButton = document.getElementById("saveButton");
+
+let currentUser = null;
+let originalName = "";
+
+function showMessage(text,type) {
+    message.textContent = text;
+    message.className = "message " + type;
+}
+
+function updateNameDisplay(name) {
+    const safeName = name || "My VTU Customer";
+
+    displayName.textContent = safeName;
+    avatar.textContent = safeName.charAt(0).toUpperCase();
+}
+
+onAuthStateChanged(auth, async user => {
+
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    currentUser = user;
+
+    phoneNumber.textContent =
+        user.phoneNumber || "Not available";
+
+    accountId.textContent = user.uid;
+
+    try {
+
+        const userRef = doc(db,"users",user.uid);
+        const snapshot = await getDoc(userRef);
+
+        let name = user.displayName || "";
+
+        if (snapshot.exists()) {
+            const data = snapshot.data();
+
+            name =
+                data.name ||
+                data.fullName ||
+                data.displayName ||
+                name;
+        }
+
+        originalName = name;
+
+        fullName.value = name;
+        updateNameDisplay(name);
+
+    } catch(error) {
+
+        console.error(error);
+
+        showMessage(
+            "Unable to load your profile information. Please refresh and try again.",
+            "error"
+        );
+
+    }
+
+});
+
+form.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (!currentUser) {
+        showMessage("Please log in again.","error");
+        return;
+    }
+
+    const name = fullName.value.trim();
+
+    if (name.length < 2) {
+        showMessage("Please enter your full name.","error");
+        return;
+    }
+
+    if (name.length > 60) {
+        showMessage("Your name is too long.","error");
+        return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+
+        const userRef = doc(db,"users",currentUser.uid);
+
+        // Merge preserves other existing user profile fields.
+        await setDoc(userRef,{
+            name: name,
+            updatedAt: serverTimestamp()
+        },{merge:true});
+
+        originalName = name;
+        updateNameDisplay(name);
+
+        showMessage(
+            "Your name has been updated successfully.",
+            "success"
+        );
+
+    } catch(error) {
+
+        console.error("Profile update error:",error);
+
+        showMessage(
+            "Unable to save your changes. Please try again.",
+            "error"
+        );
+
+    } finally {
+
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Changes";
+
+    }
+
+});
+
+</script>
+
+</body>
+  </html>
+  
