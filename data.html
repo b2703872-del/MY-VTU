@@ -4,468 +4,811 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Buy Data - My VTU</title>
+<meta name="theme-color" content="#0759db">
+<title>My VTU - Buy Data</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f4f7fc;color:#172033;padding-bottom:30px}
-.header{background:linear-gradient(135deg,#0759db,#073b9c);color:white;padding:22px 18px;border-radius:0 0 22px 22px}
-.header a{color:white;text-decoration:none;font-size:14px}
-.header h2{margin-top:22px;font-size:23px}
-.header p{font-size:13px;margin-top:7px;color:#dce8ff}
-.container{padding:18px;max-width:600px;margin:auto}
-.section-title{font-size:15px;font-weight:bold;margin:20px 0 12px}
-.input-box{background:white;padding:14px;border-radius:12px;border:1px solid #e5e9ef}
-.input-box label{font-size:12px;color:#667085;display:block;margin-bottom:9px}
-.input-box input{width:100%;border:none;outline:none;font-size:17px;color:#172033}
-.networks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.network{background:white;border:2px solid transparent;padding:16px 5px;border-radius:13px;text-align:center;cursor:pointer;font-weight:bold}
-.network.active{border-color:#0759db;background:#edf4ff;color:#0759db}
-.network span{display:block;font-size:12px;margin-top:6px}
-.network .logo{font-size:21px}
-#networkMessage{color:#0759db;font-size:12px;margin-top:9px;line-height:1.5}
-.plans{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.plan{background:white;border:1px solid #e6eaf0;border-radius:13px;padding:15px 12px;cursor:pointer;text-align:left;color:#172033}
-.plan.active{border:2px solid #0759db;background:#edf4ff}
-.plan h3{font-size:20px;margin-bottom:9px}
-.plan .price{color:#0759db;font-size:17px;font-weight:bold}
-.plan .validity{color:#7b8494;font-size:12px;margin-top:8px}
-.plan .choose{display:block;margin-top:12px;font-size:12px;color:#0759db;font-weight:bold}
-.empty{background:white;padding:25px;text-align:center;border-radius:12px;color:#777;font-size:13px;grid-column:1/-1}
-.summary{display:none;background:white;padding:17px;border-radius:13px;margin-top:20px;border:1px solid #e5e9ef}
-.summary h3{font-size:15px;margin-bottom:14px}
-.summary-row{display:flex;justify-content:space-between;gap:12px;margin:12px 0;font-size:13px}
-.summary-row strong{color:#0759db;text-align:right}
-.buy-button{width:100%;border:none;background:#0759db;color:white;padding:16px;border-radius:11px;font-size:15px;font-weight:bold;margin-top:15px;cursor:pointer}
-.buy-button:disabled{opacity:.6;cursor:not-allowed}
-.note{color:#788294;font-size:11px;margin-top:12px;text-align:center;line-height:1.5}
-.message{display:none;padding:13px;border-radius:10px;margin-top:13px;font-size:13px;line-height:1.5}
-.message.error{display:block;background:#fff0f0;color:#b42318}
-.message.success{display:block;background:#edf4ff;color:#0759db}
-@media(max-width:350px){.plans{grid-template-columns:1fr}}
+:root {
+    --blue: #0759db;
+    --dark-blue: #073b9c;
+    --light-blue: #edf4ff;
+    --background: #f4f7fc;
+    --text: #17233c;
+    --muted: #77849a;
+    --border: #e2e9f3;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    padding-bottom: 85px;
+}
+
+.header {
+    background: linear-gradient(135deg, #0759db, #073b9c);
+    color: white;
+    padding: 22px 20px 28px;
+    border-radius: 0 0 25px 25px;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.header h2 {
+    font-size: 25px;
+    margin-top: 25px;
+}
+
+.header p {
+    font-size: 13px;
+    margin-top: 8px;
+    color: #dce8ff;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+    padding: 20px 15px;
+}
+
+.section-title {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 13px;
+}
+
+.card {
+    background: var(--white);
+    border-radius: 17px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 18px #173c7410;
+}
+
+.label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    outline: none;
+    font-size: 15px;
+    background: white;
+    color: var(--text);
+}
+
+.input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #0759db12;
+}
+
+.network-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.network {
+    padding: 14px 5px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: white;
+    font-weight: bold;
+    font-size: 13px;
+    color: #42516a;
+    cursor: pointer;
+}
+
+.network.active {
+    border-color: var(--blue);
+    background: var(--light-blue);
+    color: var(--blue);
+}
+
+.network small {
+    display: block;
+    font-size: 10px;
+    font-weight: normal;
+    margin-top: 5px;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 10px;
+}
+
+.detected {
+    display: none;
+    color: var(--blue);
+    font-size: 12px;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.plan-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.plan-heading h3 {
+    font-size: 17px;
+}
+
+.plan-count {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.plans {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 11px;
+}
+
+.plan {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 13px;
+    padding: 15px 12px;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+}
+
+.plan.selected {
+    border-color: var(--blue);
+    background: #f1f6ff;
+}
+
+.plan-size {
+    font-size: 19px;
+    font-weight: bold;
+    color: var(--dark-blue);
+}
+
+.plan-validity {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.plan-price {
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 12px;
+    color: var(--blue);
+}
+
+.empty {
+    background: white;
+    border: 1px dashed #cbd7e8;
+    border-radius: 12px;
+    padding: 25px 15px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+    grid-column: 1 / -1;
+}
+
+.summary {
+    background: var(--light-blue);
+    border-radius: 13px;
+    padding: 16px;
+    margin-top: 18px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 11px;
+}
+
+.summary-row:last-child {
+    margin-bottom: 0;
+    padding-top: 12px;
+    border-top: 1px solid #d5e3fa;
+    font-weight: bold;
+    font-size: 16px;
+    color: var(--dark-blue);
+}
+
+.buy-button {
+    width: 100%;
+    padding: 16px;
+    background: var(--blue);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 17px;
+    cursor: pointer;
+}
+
+.buy-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 13px;
+    border-radius: 10px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #b42318;
+}
+
+.message.success {
+    display: block;
+    background: #eaf7ef;
+    color: #18743b;
+}
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0;
+    box-shadow: 0 -3px 15px #00000010;
+}
+
+.nav-item {
+    text-decoration: none;
+    color: #8993a3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.nav-item span:first-child {
+    font-size: 22px;
+}
+
+.nav-item.active {
+    color: var(--blue);
+    font-weight: bold;
+}
+
+@media(max-width: 360px) {
+    .plans {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .plan {
+        padding: 12px 9px;
+    }
+
+    .plan-size {
+        font-size: 17px;
+    }
+}
 </style>
 </head>
 
 <body>
 
 <header class="header">
-<a href="dashboard.html">← Back to Dashboard</a>
-<h2>Buy Data</h2>
-<p>Purchase affordable data bundles instantly.</p>
+    <div class="header-top">
+        <a href="dashboard.html" class="back">← Back to Home</a>
+        <span>MY VTU</span>
+    </div>
+
+    <h2>Buy Data</h2>
+    <p>Choose your network and get connected instantly.</p>
 </header>
 
 <main class="container">
 
-<div class="section-title">Enter Phone Number</div>
-<div class="input-box">
-<label for="phone">Recipient phone number</label>
-<input type="tel" id="phone" placeholder="08012345678" maxlength="14" inputmode="tel">
-</div>
+    <section class="card">
+        <div class="section-title">Enter Phone Number</div>
 
-<div class="section-title">Select Network</div>
+        <label class="label" for="phone">Recipient Phone Number</label>
+        <input
+            class="input"
+            id="phone"
+            type="tel"
+            inputmode="numeric"
+            maxlength="14"
+            placeholder="08012345678"
+            autocomplete="tel"
+        >
 
-<div class="networks">
-<div class="network" data-network="MTN">
-<div class="logo" style="color:#e5ad00">●</div>
-<span>MTN</span>
-</div>
+        <div id="detected" class="detected"></div>
 
-<div class="network" data-network="AIRTEL">
-<div class="logo" style="color:#e51b35">●</div>
-<span>Airtel</span>
-</div>
+        <p class="hint">
+            Select the network belonging to the SIM receiving the data.
+            Number detection is only a suggestion.
+        </p>
 
-<div class="network" data-network="GLO">
-<div class="logo" style="color:#159c43">●</div>
-<span>Glo</span>
-</div>
-</div>
+        <div class="label" style="margin-top:18px;">Select Network</div>
 
-<div id="networkMessage">
-Enter your number to detect your network. You can change the selection if necessary.
-</div>
+        <div class="network-row">
+            <button type="button" class="network" data-network="MTN">
+                MTN
+                <small>MTN Nigeria</small>
+            </button>
 
-<div class="section-title">Choose Data Plan</div>
-<div class="plans" id="plans">
-<div class="empty">Enter your phone number to view available plans.</div>
-</div>
+            <button type="button" class="network" data-network="Airtel">
+                Airtel
+                <small>Airtel Nigeria</small>
+            </button>
 
-<div class="summary" id="summary">
-<h3>Purchase Summary</h3>
+            <button type="button" class="network" data-network="Glo">
+                Glo
+                <small>Globacom</small>
+            </button>
+        </div>
+    </section>
 
-<div class="summary-row">
-<span>Phone Number</span>
-<strong id="sumPhone">-</strong>
-</div>
+    <section class="card">
+        <div class="plan-heading">
+            <h3>Select Data Plan</h3>
+            <span class="plan-count" id="planCount">Choose a network</span>
+        </div>
 
-<div class="summary-row">
-<span>Network</span>
-<strong id="sumNetwork">-</strong>
-</div>
+        <div class="plans" id="plans">
+            <div class="empty">
+                Enter your phone number and select your network to view available data plans.
+            </div>
+        </div>
 
-<div class="summary-row">
-<span>Data Size</span>
-<strong id="sumSize">-</strong>
-</div>
+        <div id="purchaseSummary" class="summary" style="display:none;">
+            <div class="summary-row">
+                <span>Network</span>
+                <strong id="summaryNetwork">-</strong>
+            </div>
 
-<div class="summary-row">
-<span>Validity</span>
-<strong id="sumValidity">-</strong>
-</div>
+            <div class="summary-row">
+                <span>Data Plan</span>
+                <strong id="summaryPlan">-</strong>
+            </div>
 
-<div class="summary-row">
-<span>Total Price</span>
-<strong id="sumPrice">-</strong>
-</div>
+            <div class="summary-row">
+                <span>Validity</span>
+                <strong id="summaryValidity">-</strong>
+            </div>
 
-<button class="buy-button" id="buyButton" disabled>
-Continue to Purchase
-</button>
+            <div class="summary-row">
+                <span>Total Amount</span>
+                <strong id="summaryPrice">₦0.00</strong>
+            </div>
+        </div>
 
-<p class="note">Review your details before continuing.</p>
-<div id="purchaseMessage" class="message"></div>
-</div>
+        <div id="message" class="message"></div>
+
+        <button id="buyButton" class="buy-button" disabled>
+            Continue to Purchase
+        </button>
+    </section>
 
 </main>
+
+<nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+        <span>⌂</span>
+        <span>Home</span>
+    </a>
+
+    <a href="history.html" class="nav-item">
+        <span>▤</span>
+        <span>History</span>
+    </a>
+
+    <a href="profile.html" class="nav-item">
+        <span>♙</span>
+        <span>Profile</span>
+    </a>
+</nav>
 
 <script type="module">
 
 import { auth, onAuthStateChanged } from "./firebase.js";
 
-const API = "https://my-vtu-2kyj.vercel.app";
+const API_BASE = "https://my-vtu-2kyj.vercel.app";
 
-const dataPlans = {
+// DATA CATALOGUE
+// Display prices are not trusted by the backend.
+// The backend must verify the actual plan and price.
 
-MTN:[
-{size:"1GB",price:300,validity:"30 Days"},
-{size:"1.5GB",price:420,validity:"30 Days"},
-{size:"2.5GB",price:600,validity:"30 Days"},
-{size:"5GB",price:1600,validity:"30 Days"},
-{size:"10GB",price:3500,validity:"30 Days"},
-{size:"20GB",price:7350,validity:"30 Days"},
-{size:"25GB",price:8820,validity:"30 Days"},
-{size:"36GB",price:10780,validity:"30 Days"},
-{size:"75GB",price:17640,validity:"30 Days"},
-{size:"165GB",price:34300,validity:"30 Days"},
-{size:"150GB",price:39200,validity:"60 Days"},
-{size:"480GB",price:88200,validity:"90 Days"}
-],
+const catalog = {
+    MTN: [
+        ["1GB", 300, "30 Days"],
+        ["1.5GB", 420, "30 Days"],
+        ["2.5GB", 600, "30 Days"],
+        ["5GB", 1600, "30 Days"],
+        ["10GB", 3500, "30 Days"],
+        ["20GB", 7350, "30 Days"],
+        ["25GB", 8820, "30 Days"],
+        ["36GB", 10780, "30 Days"],
+        ["75GB", 17640, "30 Days"],
+        ["165GB", 34300, "30 Days"],
+        ["150GB", 39200, "60 Days"],
+        ["480GB", 88200, "90 Days"]
+    ],
 
-AIRTEL:[
-{size:"2GB",price:610,validity:"30 Days"},
-{size:"4GB",price:1100,validity:"30 Days"},
-{size:"7GB",price:2300,validity:"30 Days"},
-{size:"10GB",price:3300,validity:"30 Days"},
-{size:"18GB",price:6100,validity:"30 Days"},
-{size:"13GB",price:4999.92,validity:"30 Days"},
-{size:"25GB",price:7839.91,validity:"30 Days"},
-{size:"35GB",price:9799.91,validity:"30 Days"},
-{size:"60GB",price:14699.91,validity:"30 Days"},
-{size:"100GB",price:19599.91,validity:"30 Days"},
-{size:"160GB",price:29399.91,validity:"30 Days"},
-{size:"210GB",price:39199.91,validity:"30 Days"},
-{size:"300GB",price:48999.91,validity:"90 Days"},
-{size:"350GB",price:58799.91,validity:"90 Days"}
-],
+    Airtel: [
+        ["2GB", 610, "30 Days"],
+        ["4GB", 1100, "30 Days"],
+        ["7GB", 2300, "30 Days"],
+        ["10GB", 3300, "30 Days"],
+        ["18GB", 6100, "30 Days"],
+        ["13GB", 4999.92, "30 Days"],
+        ["25GB", 7839.91, "30 Days"],
+        ["35GB", 9799.91, "30 Days"],
+        ["60GB", 14699.91, "30 Days"],
+        ["100GB", 19599.91, "30 Days"],
+        ["160GB", 29399.91, "30 Days"],
+        ["210GB", 39199.91, "30 Days"],
+        ["300GB", 48999.91, "90 Days"],
+        ["350GB", 58799.91, "90 Days"]
+    ],
 
-GLO:[
-{size:"750MB",price:250,validity:"30 Days"},
-{size:"1.5GB",price:350,validity:"30 Days"},
-{size:"2.5GB",price:570,validity:"30 Days"},
-{size:"10GB",price:2200,validity:"30 Days"},
-{size:"16GB",price:4825,validity:"30 Days"},
-{size:"28GB",price:7720,validity:"30 Days"},
-{size:"38GB",price:9650,validity:"30 Days"},
-{size:"64GB",price:14475,validity:"30 Days"},
-{size:"107GB",price:19300,validity:"30 Days"},
-{size:"165GB",price:28950,validity:"30 Days"},
-{size:"220GB",price:38600,validity:"30 Days"},
-{size:"320GB",price:48250,validity:"30 Days"},
-{size:"380GB",price:57900,validity:"30 Days"},
-{size:"475GB",price:72375,validity:"30 Days"},
-{size:"1TB",price:144750,validity:"365 Days"}
-]
-
+    Glo: [
+        ["750MB", 250, "30 Days"],
+        ["1.5GB", 350, "30 Days"],
+        ["2.5GB", 570, "30 Days"],
+        ["10GB", 2200, "30 Days"],
+        ["16GB", 4825, "30 Days"],
+        ["28GB", 7720, "30 Days"],
+        ["38GB", 9650, "30 Days"],
+        ["64GB", 14475, "30 Days"],
+        ["107GB", 19300, "30 Days"],
+        ["165GB", 28950, "30 Days"],
+        ["220GB", 38600, "30 Days"],
+        ["320GB", 48250, "30 Days"],
+        ["380GB", 57900, "30 Days"],
+        ["475GB", 72375, "30 Days"],
+        ["1TB", 144750, "365 Days"]
+    ]
 };
 
 let selectedNetwork = "";
 let selectedPlan = null;
 let currentUser = null;
-let manuallySelected = false;
-let lastPhone = "";
+let authReady = false;
 
-const phone = document.getElementById("phone");
+const phoneInput = document.getElementById("phone");
 const plansContainer = document.getElementById("plans");
-const summary = document.getElementById("summary");
 const buyButton = document.getElementById("buyButton");
-const purchaseMessage = document.getElementById("purchaseMessage");
+const summary = document.getElementById("purchaseSummary");
+const messageBox = document.getElementById("message");
 
-function normalizePhone(value) {
-    let n = value.replace(/\D/g, "");
-    if (n.startsWith("234")) n = "0" + n.slice(3);
-    return n;
+function money(amount) {
+    return "₦" + Number(amount).toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
 }
 
-function detectNetwork(value) {
-    const n = normalizePhone(value);
-    if (n.length !== 11 || !n.startsWith("0")) return "";
+function showMessage(message, type = "error") {
+    messageBox.textContent = message;
+    messageBox.className = "message " + type;
+}
 
-    const prefix = n.substring(0, 4);
+function clearMessage() {
+    messageBox.textContent = "";
+    messageBox.className = "message";
+}
+
+function cleanPhone(phone) {
+    return phone.replace(/\D/g, "");
+}
+
+// Prefix detection is a suggestion only.
+// Number portability means it cannot guarantee the current SIM network.
+
+function detectNetwork(phone) {
+    let number = cleanPhone(phone);
+
+    if (number.startsWith("234")) {
+        number = "0" + number.slice(3);
+    }
+
+    if (number.length < 4) return "";
+
+    const prefix = number.slice(0, 4);
 
     const prefixes = {
-        MTN: ["0803","0806","0703","0706","0813","0816","0810","0814","0903","0906","0913","0916"],
-        AIRTEL: ["0802","0808","0708","0812","0701","0901","0902","0907","0912"],
-        GLO: ["0805","0807","0705","0811","0815","0905","0915"]
+        MTN: [
+            "0803","0806","0703","0706","0813",
+            "0816","0810","0814","0903","0906",
+            "0913","0916","07025","07026","0704"
+        ],
+        Airtel: [
+            "0802","0808","0708","0812","0901",
+            "0902","0907","0912","0904"
+        ],
+        Glo: [
+            "0805","0807","0705","0815","0811",
+            "0905","0915"
+        ]
     };
 
     for (const network in prefixes) {
-        if (prefixes[network].includes(prefix)) return network;
+        if (prefixes[network].includes(prefix)) {
+            return network;
+        }
     }
 
     return "";
 }
 
-function formatMoney(amount) {
-    return "₦" + Number(amount).toLocaleString("en-NG", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2
-    });
-}
-
-function showMessage(message, type) {
-    purchaseMessage.textContent = message;
-    purchaseMessage.className = "message " + type;
-}
-
-function clearMessage() {
-    purchaseMessage.textContent = "";
-    purchaseMessage.className = "message";
-}
-
-function updateBuyButton() {
-    const n = normalizePhone(phone.value);
-
-    buyButton.disabled = !(
-        currentUser &&
-        n.length === 11 &&
-        selectedNetwork &&
-        selectedPlan
+function updatePurchaseButton() {
+    const validPhone = /^(0\d{10}|234\d{10})$/.test(
+        cleanPhone(phoneInput.value)
     );
-}
 
-function selectNetwork(network, automatic = false) {
-    if (!dataPlans[network]) return;
-
-    selectedNetwork = network;
-
-    if (!automatic) manuallySelected = true;
-
-    document.querySelectorAll(".network").forEach(item => {
-        item.classList.toggle(
-            "active",
-            item.dataset.network === network
-        );
-    });
-
-    document.getElementById("networkMessage").textContent =
-        network + " selected. Please confirm this is the recipient's actual network.";
-
-    selectedPlan = null;
-    summary.style.display = "none";
-    clearMessage();
-
-    renderPlans();
-    updateBuyButton();
+    buyButton.disabled =
+        !authReady ||
+        !currentUser ||
+        !validPhone ||
+        !selectedNetwork ||
+        !selectedPlan;
 }
 
 function renderPlans() {
     plansContainer.innerHTML = "";
+    selectedPlan = null;
+    summary.style.display = "none";
+    clearMessage();
 
     if (!selectedNetwork) {
         plansContainer.innerHTML =
-            '<div class="empty">Enter your phone number and select a network to view available plans.</div>';
+            '<div class="empty">Select MTN, Airtel or Glo to view available plans.</div>';
+
+        document.getElementById("planCount").textContent =
+            "Choose a network";
+
+        updatePurchaseButton();
         return;
     }
 
-    dataPlans[selectedNetwork].forEach((plan, index) => {
+    const plans = catalog[selectedNetwork];
+
+    document.getElementById("planCount").textContent =
+        plans.length + " plans available";
+
+    plans.forEach((plan, index) => {
         const card = document.createElement("button");
         card.type = "button";
         card.className = "plan";
 
-        const heading = document.createElement("h3");
-        heading.textContent = plan.size;
+        card.innerHTML = `
+            <div class="plan-size">${plan[0]}</div>
+            <div class="plan-validity">${plan[2]}</div>
+            <div class="plan-price">${money(plan[1])}</div>
+        `;
 
-        const price = document.createElement("div");
-        price.className = "price";
-        price.textContent = formatMoney(plan.price);
+        card.addEventListener("click", () => {
+            document.querySelectorAll(".plan").forEach(item => {
+                item.classList.remove("selected");
+            });
 
-        const validity = document.createElement("div");
-        validity.className = "validity";
-        validity.textContent = plan.validity;
+            card.classList.add("selected");
+            selectedPlan = {
+                size: plan[0],
+                price: plan[1],
+                validity: plan[2],
+                index
+            };
 
-        const choose = document.createElement("span");
-        choose.className = "choose";
-        choose.textContent = "Select Plan →";
+            document.getElementById("summaryNetwork").textContent =
+                selectedNetwork;
 
-        card.append(heading, price, validity, choose);
+            document.getElementById("summaryPlan").textContent =
+                selectedPlan.size;
 
-        card.addEventListener("click", () => choosePlan(index, card));
+            document.getElementById("summaryValidity").textContent =
+                selectedPlan.validity;
+
+            document.getElementById("summaryPrice").textContent =
+                money(selectedPlan.price);
+
+            summary.style.display = "block";
+
+            updatePurchaseButton();
+        });
 
         plansContainer.appendChild(card);
     });
+
+    updatePurchaseButton();
 }
 
-function choosePlan(index, card) {
-    const n = normalizePhone(phone.value);
+// NETWORK SELECTION
 
-    if (n.length !== 11) {
-        alert("Please enter a valid 11-digit phone number.");
-        phone.focus();
-        return;
-    }
-
-    selectedPlan = dataPlans[selectedNetwork][index];
-
-    document.querySelectorAll(".plan").forEach(item => {
-        item.classList.remove("active");
-    });
-
-    card.classList.add("active");
-
-    document.getElementById("sumPhone").textContent = n;
-    document.getElementById("sumNetwork").textContent = selectedNetwork;
-    document.getElementById("sumSize").textContent = selectedPlan.size;
-    document.getElementById("sumValidity").textContent = selectedPlan.validity;
-    document.getElementById("sumPrice").textContent = formatMoney(selectedPlan.price);
-
-    summary.style.display = "block";
-    clearMessage();
-    updateBuyButton();
-}
-
-phone.addEventListener("input", () => {
-    const n = normalizePhone(phone.value);
-
-    if (n !== lastPhone) {
-        lastPhone = n;
-        manuallySelected = false;
-        selectedNetwork = "";
-        selectedPlan = null;
+document.querySelectorAll(".network").forEach(button => {
+    button.addEventListener("click", () => {
+        selectedNetwork = button.dataset.network;
 
         document.querySelectorAll(".network").forEach(item => {
             item.classList.remove("active");
         });
 
-        summary.style.display = "none";
-        clearMessage();
-    }
+        button.classList.add("active");
 
-    if (n.length === 11) {
-        const detected = detectNetwork(n);
+        const detected = detectNetwork(phoneInput.value);
 
-        if (detected) {
-            selectNetwork(detected, true);
+        const detectedBox = document.getElementById("detected");
+
+        if (detected && detected !== selectedNetwork) {
+            detectedBox.textContent =
+                "Number prefix suggests " + detected +
+                ". Please confirm the SIM network before continuing.";
+
+            detectedBox.style.display = "block";
         } else {
-            document.getElementById("networkMessage").textContent =
-                "Network not automatically recognized. Please select MTN, Airtel or Glo manually.";
-            renderPlans();
+            detectedBox.style.display = "none";
         }
-    } else {
-        document.getElementById("networkMessage").textContent =
-            "Enter your complete phone number to detect your network.";
 
-        selectedNetwork = "";
-        selectedPlan = null;
         renderPlans();
-    }
-
-    updateBuyButton();
-});
-
-document.querySelectorAll(".network").forEach(item => {
-    item.addEventListener("click", () => {
-        selectNetwork(item.dataset.network);
     });
 });
 
-async function purchaseData() {
-    const n = normalizePhone(phone.value);
+// PHONE NUMBER
 
-    if (!currentUser) {
-        showMessage("Please log in to continue.", "error");
+phoneInput.addEventListener("input", () => {
+    selectedPlan = null;
+    summary.style.display = "none";
+    clearMessage();
+
+    const detected = detectNetwork(phoneInput.value);
+    const detectedBox = document.getElementById("detected");
+
+    if (detected) {
+        detectedBox.textContent =
+            "Detected network suggestion: " + detected +
+            ". Confirm the correct SIM network below.";
+
+        detectedBox.style.display = "block";
+    } else {
+        detectedBox.style.display = "none";
+    }
+
+    renderPlans();
+});
+
+// FIREBASE AUTHENTICATION
+
+onAuthStateChanged(auth, user => {
+    authReady = true;
+    currentUser = user;
+
+    if (!user) {
+        showMessage("Please log in to purchase data.");
+    } else {
+        clearMessage();
+    }
+
+    updatePurchaseButton();
+});
+
+// PURCHASE
+
+buyButton.addEventListener("click", async () => {
+    clearMessage();
+
+    if (!authReady) {
+        showMessage("Please wait while your account is checked.");
         return;
     }
 
-    if (n.length !== 11 || !selectedNetwork || !selectedPlan) {
-        showMessage("Please complete all purchase details.", "error");
+    if (!currentUser) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const phone = cleanPhone(phoneInput.value);
+
+    if (!/^(0\d{10}|234\d{10})$/.test(phone)) {
+        showMessage("Enter a valid Nigerian phone number.");
+        return;
+    }
+
+    if (!selectedNetwork || !selectedPlan) {
+        showMessage("Please select a network and data plan.");
         return;
     }
 
     buyButton.disabled = true;
     buyButton.textContent = "Processing...";
-    clearMessage();
 
     try {
         const token = await currentUser.getIdToken();
 
-        const requestId = (
-            window.crypto &&
-            typeof window.crypto.randomUUID === "function"
-        ) ? window.crypto.randomUUID() :
-            "data-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        const response = await fetch(
+            API_BASE + "/api/data/purchase",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    phoneNumber: phone,
+                    network: selectedNetwork,
+                    planSize: selectedPlan.size,
+                    validity: selectedPlan.validity,
+                    requestId: crypto.randomUUID()
+                })
+            }
+        );
 
-        const response = await fetch(API + "/api/data/purchase", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + token
-            },
-            body: JSON.stringify({
-                phoneNumber: n,
-                network: selectedNetwork,
-                planSize: selectedPlan.size,
-                validity: selectedPlan.validity,
-                requestId: requestId
-            })
-        });
+        const result = await response.json().catch(() => ({}));
 
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || "Your data purchase could not be completed.");
+        if (!response.ok || result.success !== true) {
+            throw new Error(
+                result.message ||
+                "Data purchase is currently unavailable. Please try again later."
+            );
         }
 
         showMessage(
-            result.message || "Your data purchase was successful.",
+            result.message || "Your data purchase request was received.",
             "success"
         );
 
     } catch (error) {
         showMessage(
-            error.message || "Unable to complete your purchase. Please try again.",
-            "error"
+            error.message || "Unable to process your data purchase."
         );
     } finally {
         buyButton.textContent = "Continue to Purchase";
-        updateBuyButton();
+        updatePurchaseButton();
     }
-}
-
-buyButton.addEventListener("click", purchaseData);
-
-onAuthStateChanged(auth, user => {
-    currentUser = user;
-
-    if (!user) {
-        window.location.href = "login.html";
-        return;
-    }
-
-    updateBuyButton();
 });
+
+renderPlans();
 
 </script>
 
 </body>
-  </html>
-  
+    </html>
+    
