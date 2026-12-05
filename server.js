@@ -852,13 +852,13 @@ app.post(
 
       if (
         !Number.isFinite(amount) ||
-        amount < 100 ||
+        amount < 500 ||
         amount > 500000 ||
         !Number.isInteger(amount)
       ) {
         return res.status(400).json({
           success: false,
-          message: "Funding amount must be between ₦100 and ₦500,000"
+          message: "Funding amount must be between ₦500 and ₦500,000"
         });
       }
 
