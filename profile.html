@@ -5,573 +5,423 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0759db">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <title>My VTU - Profile</title>
 
 <style>
 :root {
-    --blue: #0759db;
-    --dark-blue: #073b9c;
-    --light-blue: #edf4ff;
-    --background: #f4f7fc;
-    --text: #17233c;
-    --muted: #77849a;
-    --border: #e2e9f3;
-    --white: #ffffff;
+    --blue:#0759db;
+    --dark-blue:#073b9c;
+    --light-blue:#edf4ff;
+    --background:#f4f7fc;
+    --text:#17233c;
+    --muted:#77849a;
+    --border:#e2e9f3;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:Arial,sans-serif;
+    background:var(--background);
+    color:var(--text);
+    padding-bottom:85px;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background: var(--background);
-    color: var(--text);
-    padding-bottom: 85px;
+.header{
+    background:linear-gradient(135deg,#0759db,#073b9c);
+    color:white;
+    padding:22px 20px 35px;
+    border-radius:0 0 25px 25px;
 }
 
-.header {
-    background: linear-gradient(135deg, #0759db, #073b9c);
-    color: white;
-    padding: 22px 20px 35px;
-    border-radius: 0 0 25px 25px;
+.header-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
 }
 
-.header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.back{color:white;text-decoration:none;font-size:14px}
+.brand{font-size:13px;font-weight:bold;letter-spacing:1px}
+.header h2{font-size:24px;margin-top:25px}
+.header p{color:#dce8ff;font-size:13px;margin-top:8px}
+
+.container{
+    max-width:600px;
+    margin:auto;
+    padding:20px 15px;
 }
 
-.back {
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
+.profile-card{
+    background:white;
+    border-radius:18px;
+    padding:22px 18px;
+    box-shadow:0 4px 18px #173c7410;
+    text-align:center;
 }
 
-.brand {
-    font-size: 13px;
-    font-weight: bold;
-    letter-spacing: 1px;
+.avatar{
+    width:75px;height:75px;border-radius:50%;
+    background:linear-gradient(135deg,#0759db,#073b9c);
+    color:white;display:flex;align-items:center;
+    justify-content:center;font-size:30px;
+    font-weight:bold;margin:0 auto 13px;
 }
 
-.header h2 {
-    font-size: 24px;
-    margin-top: 25px;
+.profile-name{font-size:19px;font-weight:bold;color:var(--dark-blue)}
+.profile-phone{font-size:13px;color:var(--muted);margin-top:7px}
+
+.account-status{
+    display:inline-block;margin-top:12px;
+    background:var(--light-blue);color:var(--blue);
+    border-radius:20px;padding:7px 12px;
+    font-size:11px;font-weight:bold;
 }
 
-.header p {
-    color: #dce8ff;
-    font-size: 13px;
-    margin-top: 8px;
+.section-heading{
+    font-size:15px;font-weight:bold;
+    color:var(--dark-blue);margin:23px 3px 12px;
 }
 
-.container {
-    max-width: 600px;
-    margin: auto;
-    padding: 20px 15px;
+.menu-card{
+    background:white;border-radius:15px;
+    overflow:hidden;box-shadow:0 3px 14px #173c7408;
 }
 
-.profile-card {
-    background: white;
-    border-radius: 18px;
-    padding: 22px 18px;
-    box-shadow: 0 4px 18px #173c7410;
-    margin-top: -5px;
-    text-align: center;
+.menu-item{
+    display:flex;align-items:center;
+    padding:16px;gap:13px;text-decoration:none;
+    color:var(--text);border-bottom:1px solid var(--border);
+    background:white;width:100%;text-align:left;
 }
 
-.avatar {
-    width: 75px;
-    height: 75px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #0759db, #073b9c);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 30px;
-    font-weight: bold;
-    margin: 0 auto 13px;
+.menu-item:last-child{border-bottom:none}
+
+.menu-icon{
+    width:40px;height:40px;border-radius:11px;
+    background:var(--light-blue);
+    display:flex;align-items:center;justify-content:center;
+    font-size:19px;flex-shrink:0;
 }
 
-.profile-name {
-    font-size: 19px;
-    font-weight: bold;
-    color: var(--dark-blue);
+.menu-text{flex:1}
+.menu-title{font-size:13px;font-weight:bold}
+.menu-description{
+    font-size:11px;color:var(--muted);
+    margin-top:5px;line-height:1.4;
+}
+.arrow{color:#9aa7b9;font-size:20px}
+
+.logout-button{
+    width:100%;border:1px solid #f0cccc;
+    border-radius:13px;padding:15px;margin-top:23px;
+    background:white;color:#c12c2c;
+    font-size:14px;font-weight:bold;cursor:pointer;
 }
 
-.profile-phone {
-    font-size: 13px;
-    color: var(--muted);
-    margin-top: 7px;
+.logout-button:disabled{opacity:.5}
+
+.footer-note{
+    text-align:center;color:var(--muted);
+    font-size:11px;margin-top:22px;line-height:1.6;
 }
 
-.account-status {
-    display: inline-block;
-    margin-top: 12px;
-    background: var(--light-blue);
-    color: var(--blue);
-    border-radius: 20px;
-    padding: 7px 12px;
-    font-size: 11px;
-    font-weight: bold;
+.message{
+    display:none;padding:12px;border-radius:10px;
+    margin-top:14px;font-size:12px;line-height:1.5;
+}
+.message.error{display:block;background:#fff0f0;color:#b42318}
+
+.bottom-nav{
+    position:fixed;bottom:0;left:0;width:100%;
+    background:white;display:flex;justify-content:space-around;
+    padding:12px 0;box-shadow:0 -3px 15px #00000010;
+    z-index:10;
 }
 
-.section-heading {
-    font-size: 15px;
-    font-weight: bold;
-    color: var(--dark-blue);
-    margin: 23px 3px 12px;
+.nav-item{
+    text-decoration:none;color:#8993a3;
+    display:flex;flex-direction:column;
+    align-items:center;gap:5px;font-size:12px;
 }
-
-.menu-card {
-    background: white;
-    border-radius: 15px;
-    overflow: hidden;
-    box-shadow: 0 3px 14px #173c7408;
-}
-
-.menu-item {
-    display: flex;
-    align-items: center;
-    padding: 16px;
-    gap: 13px;
-    text-decoration: none;
-    color: var(--text);
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    background: white;
-    width: 100%;
-    text-align: left;
-}
-
-.menu-item:last-child {
-    border-bottom: none;
-}
-
-.menu-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-    background: var(--light-blue);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 19px;
-    flex-shrink: 0;
-}
-
-.menu-text {
-    flex: 1;
-}
-
-.menu-title {
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.menu-description {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 5px;
-    line-height: 1.4;
-}
-
-.arrow {
-    color: #9aa7b9;
-    font-size: 20px;
-}
-
-.logout-button {
-    width: 100%;
-    border: 1px solid #f0cccc;
-    border-radius: 13px;
-    padding: 15px;
-    margin-top: 23px;
-    background: white;
-    color: #c12c2c;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.logout-button:disabled {
-    opacity: .5;
-}
-
-.footer-note {
-    text-align: center;
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 22px;
-    line-height: 1.6;
-}
-
-.message {
-    display: none;
-    padding: 12px;
-    border-radius: 10px;
-    margin-top: 14px;
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.message.error {
-    display: block;
-    background: #fff0f0;
-    color: #b42318;
-}
-
-.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: white;
-    display: flex;
-    justify-content: space-around;
-    padding: 12px 0;
-    box-shadow: 0 -3px 15px #00000010;
-    z-index: 10;
-}
-
-.nav-item {
-    text-decoration: none;
-    color: #8993a3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    font-size: 12px;
-}
-
-.nav-item span:first-child {
-    font-size: 22px;
-}
-
-.nav-item.active {
-    color: var(--blue);
-    font-weight: bold;
-}
+.nav-item span:first-child{font-size:22px}
+.nav-item.active{color:var(--blue);font-weight:bold}
 </style>
 </head>
 
 <body>
 
 <header class="header">
-
     <div class="header-top">
         <a href="dashboard.html" class="back">← Back to Home</a>
         <span class="brand">MY VTU</span>
     </div>
-
     <h2>My Profile</h2>
     <p>Manage your account and personal information.</p>
-
 </header>
 
 <main class="container">
 
-    <section class="profile-card">
+<section class="profile-card">
+    <div class="avatar" id="avatar">M</div>
+    <div class="profile-name" id="profileName">Loading profile...</div>
+    <div class="profile-phone" id="profilePhone">Please wait</div>
+    <div class="account-status">✓ Account signed in</div>
+    <div id="profileMessage" class="message"></div>
+</section>
 
-        <div class="avatar" id="avatar">M</div>
+<div class="section-heading">Account</div>
 
-        <div class="profile-name" id="profileName">
-            Loading profile...
-        </div>
+<section class="menu-card">
 
-        <div class="profile-phone" id="profilePhone">
-            Please wait
-        </div>
-
-        <div class="account-status">
-            ✓ Account signed in
-        </div>
-
-        <div id="profileMessage" class="message"></div>
-
-    </section>
-
-    <div class="section-heading">Account</div>
-
-    <section class="menu-card">
-
-        <a href="wallet.html" class="menu-item">
-            <div class="menu-icon">👛</div>
-            <div class="menu-text">
-                <div class="menu-title">My Wallet</div>
-                <div class="menu-description">
-                    View your wallet and funding options.
-                </div>
-            </div>
-            <span class="arrow">›</span>
-        </a>
-
-        <a href="referral.html" class="menu-item">
-            <div class="menu-icon">🎁</div>
-            <div class="menu-text">
-                <div class="menu-title">Referral</div>
-                <div class="menu-description">
-                    Invite friends and view your referral information.
-                </div>
-            </div>
-            <span class="arrow">›</span>
-        </a>
-
-        <a href="history.html" class="menu-item">
-            <div class="menu-icon">📋</div>
-            <div class="menu-text">
-                <div class="menu-title">Transaction History</div>
-                <div class="menu-description">
-                    View your previous transactions.
-                </div>
-            </div>
-            <span class="arrow">›</span>
-        </a>
-
-    </section>
-
-    <div class="section-heading">Account Information</div>
-
-    <section class="menu-card">
-
-        <div class="menu-item">
-            <div class="menu-icon">👤</div>
-            <div class="menu-text">
-                <div class="menu-title">Personal Information</div>
-                <div class="menu-description">
-                    <span id="accountName">Loading...</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="menu-item">
-            <div class="menu-icon">📱</div>
-            <div class="menu-text">
-                <div class="menu-title">Phone Number</div>
-                <div class="menu-description" id="accountPhone">
-                    Loading...
-                </div>
-            </div>
-        </div>
-
-    </section>
-
-    <div class="section-heading">Support and Information</div>
-
-    <section class="menu-card">
-
-        <a href="support.html" class="menu-item">
-            <div class="menu-icon">🎧</div>
-            <div class="menu-text">
-                <div class="menu-title">Help and Support</div>
-                <div class="menu-description">
-                    Get assistance with your account and transactions.
-                </div>
-            </div>
-            <span class="arrow">›</span>
-        </a>
-
-        <a href="notifications.html" class="menu-item">
-            <div class="menu-icon">🔔</div>
-            <div class="menu-text">
-                <div class="menu-title">Notifications</div>
-                <div class="menu-description">
-                    Manage your account notifications.
-                </div>
-            </div>
-            <span class="arrow">›</span>
-        </a>
-
-        <a href="about.html" class="menu-item">
-            <div class="menu-icon">ℹ️</div>
-            <div class="menu-text">
-                <div class="menu-title">About My VTU</div>
-                <div class="menu-description">
-                    Learn more about My VTU.
-                </div>
-            </div>
-            <span class="arrow">›</span>
-        </a>
-
-        <a href="terms.html" class="menu-item">
-            <div class="menu-icon">📄</div>
-            <div class="menu-text">
-                <div class="menu-title">Terms and Conditions</div>
-                <div class="menu-description">
-                    Read our service terms.
-                </div>
-            </div>
-            <span class="arrow">›</span>
-        </a>
-
-        <a href="privacy.html" class="menu-item">
-            <div class="menu-icon">🔐</div>
-            <div class="menu-text">
-                <div class="menu-title">Privacy Policy</div>
-                <div class="menu-description">
-                    Learn how your information is handled.
-                </div>
-            </div>
-            <span class="arrow">›</span>
-        </a>
-
-    </section>
-
-    <button class="logout-button" id="logoutButton">
-        ↪ Log Out
-    </button>
-
-    <div class="footer-note">
-        My VTU<br>
-        Connect More, Spend Less
+<a href="wallet.html" class="menu-item">
+    <div class="menu-icon">👛</div>
+    <div class="menu-text">
+        <div class="menu-title">My Wallet</div>
+        <div class="menu-description">View your wallet and funding options.</div>
     </div>
+    <span class="arrow">›</span>
+</a>
+
+<a href="referral.html" class="menu-item">
+    <div class="menu-icon">🎁</div>
+    <div class="menu-text">
+        <div class="menu-title">Referral</div>
+        <div class="menu-description">Invite friends and view your referral information.</div>
+    </div>
+    <span class="arrow">›</span>
+</a>
+
+<a href="history.html" class="menu-item">
+    <div class="menu-icon">📋</div>
+    <div class="menu-text">
+        <div class="menu-title">Transaction History</div>
+        <div class="menu-description">View your previous transactions.</div>
+    </div>
+    <span class="arrow">›</span>
+</a>
+
+</section>
+
+<div class="section-heading">Account Information</div>
+
+<section class="menu-card">
+
+<div class="menu-item">
+    <div class="menu-icon">👤</div>
+    <div class="menu-text">
+        <div class="menu-title">Personal Information</div>
+        <div class="menu-description" id="accountName">Loading...</div>
+    </div>
+</div>
+
+<div class="menu-item">
+    <div class="menu-icon">📱</div>
+    <div class="menu-text">
+        <div class="menu-title">Phone Number</div>
+        <div class="menu-description" id="accountPhone">Loading...</div>
+    </div>
+</div>
+
+</section>
+
+<div class="section-heading">Support and Information</div>
+
+<section class="menu-card">
+
+<a href="support.html" class="menu-item">
+    <div class="menu-icon">🎧</div>
+    <div class="menu-text">
+        <div class="menu-title">Help and Support</div>
+        <div class="menu-description">Get assistance with your account and transactions.</div>
+    </div>
+    <span class="arrow">›</span>
+</a>
+
+<a href="notifications.html" class="menu-item">
+    <div class="menu-icon">🔔</div>
+    <div class="menu-text">
+        <div class="menu-title">Notifications</div>
+        <div class="menu-description">Manage your account notifications.</div>
+    </div>
+    <span class="arrow">›</span>
+</a>
+
+<a href="about.html" class="menu-item">
+    <div class="menu-icon">ℹ️</div>
+    <div class="menu-text">
+        <div class="menu-title">About My VTU</div>
+        <div class="menu-description">Learn more about My VTU.</div>
+    </div>
+    <span class="arrow">›</span>
+</a>
+
+<a href="terms.html" class="menu-item">
+    <div class="menu-icon">📄</div>
+    <div class="menu-text">
+        <div class="menu-title">Terms and Conditions</div>
+        <div class="menu-description">Read our service terms.</div>
+    </div>
+    <span class="arrow">›</span>
+</a>
+
+<a href="privacy.html" class="menu-item">
+    <div class="menu-icon">🔐</div>
+    <div class="menu-text">
+        <div class="menu-title">Privacy Policy</div>
+        <div class="menu-description">Learn how your information is handled.</div>
+    </div>
+    <span class="arrow">›</span>
+</a>
+
+</section>
+
+<button class="logout-button" id="logoutButton">↪ Log Out</button>
+
+<div class="footer-note">
+    My VTU<br>Connect More, Spend Less
+</div>
 
 </main>
 
 <nav class="bottom-nav">
-
     <a href="dashboard.html" class="nav-item">
-        <span>⌂</span>
-        <span>Home</span>
+        <span>⌂</span><span>Home</span>
     </a>
-
     <a href="history.html" class="nav-item">
-        <span>▤</span>
-        <span>History</span>
+        <span>▤</span><span>History</span>
     </a>
-
     <a href="profile.html" class="nav-item active">
-        <span>♙</span>
-        <span>Profile</span>
+        <span>♙</span><span>Profile</span>
     </a>
-
 </nav>
 
 <script type="module">
 
-import { auth, db, onAuthStateChanged, signOut }
+import {auth,db,onAuthStateChanged,signOut}
 from "./firebase.js";
 
 import {
-    doc,
-    getDoc
+    doc,getDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const profileName = document.getElementById("profileName");
-const profilePhone = document.getElementById("profilePhone");
-const accountName = document.getElementById("accountName");
-const accountPhone = document.getElementById("accountPhone");
-const avatar = document.getElementById("avatar");
-const logoutButton = document.getElementById("logoutButton");
-const profileMessage = document.getElementById("profileMessage");
+const profileName=document.getElementById("profileName");
+const profilePhone=document.getElementById("profilePhone");
+const accountName=document.getElementById("accountName");
+const accountPhone=document.getElementById("accountPhone");
+const avatar=document.getElementById("avatar");
+const logoutButton=document.getElementById("logoutButton");
+const profileMessage=document.getElementById("profileMessage");
 
-function showError(message) {
-    profileMessage.textContent = message;
-    profileMessage.className = "message error";
+let pageActive=true;
+let loggingOut=false;
+
+function showError(message){
+    profileMessage.textContent=message;
+    profileMessage.className="message error";
 }
 
-function displayProfile(name, phone) {
+// Wait for Firebase to restore its authentication state.
+await auth.authStateReady();
 
-    const safeName = name || "My VTU Customer";
-    const safePhone = phone || "Phone number unavailable";
-
-    profileName.textContent = safeName;
-    profilePhone.textContent = safePhone;
-
-    accountName.textContent = safeName;
-    accountPhone.textContent = safePhone;
-
-    avatar.textContent = safeName.charAt(0).toUpperCase();
-
+if(!auth.currentUser){
+    window.location.replace("login.html");
+    throw new Error("Login required.");
 }
 
-onAuthStateChanged(auth, async user => {
+// Protect this page when restored from browser history.
+window.addEventListener("pageshow",async()=>{
+    await auth.authStateReady();
 
-    if (!user) {
-        window.location.href = "login.html";
+    if(!auth.currentUser || loggingOut){
+        window.location.replace("login.html");
+    }
+});
+
+// Recheck authentication when the page becomes visible.
+document.addEventListener("visibilitychange",async()=>{
+    if(document.visibilityState==="visible"){
+        await auth.authStateReady();
+
+        if(!auth.currentUser){
+            window.location.replace("login.html");
+        }
+    }
+});
+
+function displayProfile(name,phone){
+    const safeName=name||"My VTU Customer";
+    const safePhone=phone||"Phone number unavailable";
+
+    profileName.textContent=safeName;
+    profilePhone.textContent=safePhone;
+    accountName.textContent=safeName;
+    accountPhone.textContent=safePhone;
+    avatar.textContent=safeName.charAt(0).toUpperCase();
+}
+
+onAuthStateChanged(auth,async user=>{
+
+    if(!user){
+        if(!loggingOut){
+            window.location.replace("login.html");
+        }
         return;
     }
 
-    let name =
-        user.displayName ||
-        "";
+    let name=user.displayName||"";
+    let phone=user.phoneNumber||"";
 
-    let phone =
-        user.phoneNumber ||
-        "";
+    try{
+        const userRef=doc(db,"users",user.uid);
+        const snapshot=await getDoc(userRef);
 
-    try {
+        if(snapshot.exists()){
+            const data=snapshot.data();
 
-        const userRef = doc(db, "users", user.uid);
-        const userSnapshot = await getDoc(userRef);
-
-        if (userSnapshot.exists()) {
-
-            const userData = userSnapshot.data();
-
-            name =
-                userData.name ||
-                userData.fullName ||
-                userData.displayName ||
-                name;
-
-            phone =
-                userData.phoneNumber ||
-                userData.phone ||
-                phone;
-
+            name=data.name||data.fullName||data.displayName||name;
+            phone=data.phoneNumber||data.phone||phone;
         }
-
-    } catch (error) {
-
-        console.error("Profile loading error:", error);
-
-        showError(
-            "Some profile information could not be loaded. Your signed-in account is still active."
-        );
-
+    }catch(error){
+        console.error("Profile loading error:",error);
+        showError("Some profile information could not be loaded.");
     }
 
-    displayProfile(name, phone);
-
+    // Do not display data if the account changed during loading.
+    if(auth.currentUser && auth.currentUser.uid===user.uid){
+        displayProfile(name,phone);
+    }
 });
 
-// LOGOUT
+logoutButton.addEventListener("click",async()=>{
 
-logoutButton.addEventListener("click", async () => {
+    const confirmed=confirm("Are you sure you want to log out?");
 
-    const confirmed = confirm("Are you sure you want to log out?");
+    if(!confirmed)return;
 
-    if (!confirmed) return;
+    loggingOut=true;
+    logoutButton.disabled=true;
+    logoutButton.textContent="Logging out...";
 
-    logoutButton.disabled = true;
-    logoutButton.textContent = "Logging out...";
-
-    try {
-
+    try{
         await signOut(auth);
 
-        window.location.href = "login.html";
+        // Replace current history entry and move to login.
+        window.location.replace("login.html");
 
-    } catch (error) {
+    }catch(error){
+        console.error("Logout error:",error);
 
-        console.error("Logout error:", error);
-
+        loggingOut=false;
         showError("Unable to log out. Please try again.");
 
-        logoutButton.disabled = false;
-        logoutButton.textContent = "↪ Log Out";
-
+        logoutButton.disabled=false;
+        logoutButton.textContent="↪ Log Out";
     }
-
 });
 
 </script>
 
 </body>
-  </html>
-  
+        </html>
+                                             
