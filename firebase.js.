@@ -5,7 +5,9 @@ import {
   getAuth,
   signInWithCustomToken,
   onAuthStateChanged,
-  signOut
+  signOut,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
@@ -34,5 +36,7 @@ export {
   db,
   signInWithCustomToken,
   onAuthStateChanged,
-  signOut
+  signOut,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
 };
