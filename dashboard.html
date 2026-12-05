@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0755c9">
+<title>My VTU - Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7fc;
+    color: #172033;
+    padding-bottom: 95px;
+}
+
+button, a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.header {
+    background: linear-gradient(135deg, #0645a5, #087cf0);
+    color: white;
+    padding: 25px 20px 48px;
+    border-radius: 0 0 26px 26px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.header-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.header-actions a {
+    color: white;
+    text-decoration: none;
+    font-size: 21px;
+}
+
+.greeting {
+    margin-top: 30px;
+    font-size: 14px;
+    opacity: .9;
+}
+
+.username {
+    margin-top: 7px;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.wallet-card {
+    background: white;
+    margin: -25px 17px 27px;
+    padding: 22px;
+    border-radius: 19px;
+    box-shadow: 0 6px 25px rgba(20,50,100,.09);
+    position: relative;
+}
+
+.wallet-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.wallet-label {
+    color: #77849a;
+    font-size: 13px;
+}
+
+.wallet-icon {
+    background: #edf4ff;
+    color: #075bd5;
+    padding: 10px;
+    border-radius: 11px;
+    font-size: 20px;
+}
+
+.balance {
+    font-size: 30px;
+    font-weight: 800;
+    margin: 13px 0 19px;
+    color: #172033;
+}
+
+.wallet-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.wallet-actions a {
+    flex: 1;
+    text-align: center;
+    padding: 13px 8px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.fund-btn {
+    background: #075bd5;
+    color: white;
+}
+
+.wallet-history-btn {
+    background: #edf4ff;
+    color: #075bd5;
+}
+
+.container {
+    padding: 0 18px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.section-heading h2 {
+    font-size: 18px;
+}
+
+.section-heading a {
+    text-decoration: none;
+    color: #075bd5;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.services {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+}
+
+.service-card {
+    display: block;
+    background: white;
+    text-decoration: none;
+    color: #172033;
+    padding: 19px 15px;
+    border-radius: 16px;
+    box-shadow: 0 3px 14px rgba(0,0,0,.035);
+    transition: transform .2s;
+}
+
+.service-card:active {
+    transform: scale(.97);
+}
+
+.service-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #edf4ff;
+    font-size: 23px;
+    margin-bottom: 13px;
+}
+
+.service-card h3 {
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.service-card p {
+    font-size: 11px;
+    color: #8490a3;
+    line-height: 1.5;
+}
+
+.referral-card {
+    margin-top: 26px;
+    padding: 23px;
+    border-radius: 17px;
+    background: linear-gradient(120deg, #073b91, #087cf0);
+    color: white;
+}
+
+.referral-card h3 {
+    font-size: 18px;
+    margin-bottom: 9px;
+}
+
+.referral-card p {
+    font-size: 13px;
+    line-height: 1.6;
+    opacity: .9;
+}
+
+.referral-card a {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 12px 19px;
+    background: white;
+    color: #0755c9;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.transactions {
+    margin-top: 29px;
+}
+
+.transaction-list {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.transaction-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    border-bottom: 1px solid #f0f2f6;
+}
+
+.transaction-item:last-child {
+    border-bottom: none;
+}
+
+.transaction-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.transaction-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #edf4ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.transaction-name {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.transaction-date {
+    font-size: 11px;
+    color: #8994a5;
+    margin-top: 5px;
+}
+
+.transaction-amount {
+    font-size: 13px;
+    font-weight: bold;
+    text-align: right;
+}
+
+.transaction-status {
+    font-size: 10px;
+    margin-top: 5px;
+    color: #16864b;
+    text-align: right;
+}
+
+.empty-state {
+    padding: 25px 15px;
+    text-align: center;
+    font-size: 13px;
+    color: #8792a5;
+}
+
+.loading {
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: #8792a5;
+}
+
+.error-message {
+    padding: 15px;
+    color: #b42318;
+    font-size: 12px;
+    text-align: center;
+}
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    padding: 13px 5px calc(13px + env(safe-area-inset-bottom));
+    box-shadow: 0 -3px 18px rgba(0,0,0,.07);
+    z-index: 100;
+}
+
+.bottom-nav a {
+    text-decoration: none;
+    color: #8792a5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.bottom-nav a span {
+    font-size: 22px;
+}
+
+.bottom-nav a.active {
+    color: #075bd5;
+    font-weight: bold;
+}
+
+@media (min-width: 650px) {
+    .container {
+        max-width: 650px;
+        margin: auto;
+    }
+
+    .wallet-card {
+        max-width: 616px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .header {
+        padding-left: max(20px, calc((100% - 616px)/2));
+        padding-right: max(20px, calc((100% - 616px)/2));
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="topbar">
+        <div class="brand">My VTU</div>
+
+        <div class="header-actions">
+            <a href="profile.html" title="Profile">♙</a>
+        </div>
+    </div>
+
+    <div class="greeting">Welcome back,</div>
+    <div class="username" id="userName">Loading account...</div>
+</header>
+
+<section class="wallet-card">
+    <div class="wallet-top">
+        <div class="wallet-label">Available Wallet Balance</div>
+        <div class="wallet-icon">▣</div>
+    </div>
+
+    <div class="balance" id="walletBalance">Loading...</div>
+
+    <div class="wallet-actions">
+        <a href="wallet.html" class="fund-btn">＋ Fund Wallet</a>
+        <a href="history.html" class="wallet-history-btn">Transactions</a>
+    </div>
+</section>
+
+<main class="container">
+
+    <section>
+        <div class="section-heading">
+            <h2>Our Services</h2>
+        </div>
+
+        <div class="services">
+
+            <a href="airtime.html" class="service-card">
+                <div class="service-icon">📱</div>
+                <h3>Airtime</h3>
+                <p>Recharge any network instantly</p>
+            </a>
+
+            <a href="data.html" class="service-card">
+                <div class="service-icon">🌐</div>
+                <h3>Buy Data</h3>
+                <p>Affordable data bundles</p>
+            </a>
+
+            <a href="bills.html" class="service-card">
+                <div class="service-icon">💡</div>
+                <h3>Electricity</h3>
+                <p>Pay electricity bills easily</p>
+            </a>
+
+            <a href="cable.html" class="service-card">
+                <div class="service-icon">📺</div>
+                <h3>TV Subscription</h3>
+                <p>DStv, GOtv and Startimes</p>
+            </a>
+
+        </div>
+    </section>
+
+    <section class="referral-card">
+        <h3>Invite Friends & Earn</h3>
+        <p>Invite friends to My VTU and earn ₦10 when a referred user makes an eligible data purchase.</p>
+        <a href="referral.html">Explore Referrals</a>
+    </section>
+
+    <section class="transactions">
+        <div class="section-heading">
+            <h2>Recent Transactions</h2>
+            <a href="history.html">View All</a>
+        </div>
+
+        <div class="transaction-list" id="transactionList">
+            <div class="loading">Loading transactions...</div>
+        </div>
+    </section>
+
+</main>
+
+<nav class="bottom-nav">
+    <a href="dashboard.html" class="active">
+        <span>⌂</span>
+        Home
+    </a>
+
+    <a href="history.html">
+        <span>◷</span>
+        History
+    </a>
+
+    <a href="profile.html">
+        <span>♙</span>
+        Profile
+    </a>
+</nav>
+
+<script type="module">
+import {
+    auth,
+    onAuthStateChanged
+} from "./firebase.js";
+
+const API_BASE = "https://my-vtu-2kyj.vercel.app";
+
+const nameElement = document.getElementById("userName");
+const balanceElement = document.getElementById("walletBalance");
+const transactionElement = document.getElementById("transactionList");
+
+function formatMoney(amount) {
+    return "₦" + Number(amount).toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+async function loadDashboard(user) {
+    try {
+        const token = await user.getIdToken();
+
+        const response = await fetch(
+            `${API_BASE}/api/dashboard/summary`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to load dashboard.");
+        }
+
+        const data = result.data;
+
+        nameElement.textContent =
+            data.user?.name || user.displayName || "My Account";
+
+        const balance = data.wallet?.balance;
+
+        if (typeof balance === "number") {
+            balanceElement.textContent = formatMoney(balance);
+        } else {
+            balanceElement.textContent = "Unavailable";
+        }
+
+        renderTransactions(data.transactions || []);
+
+    } catch (error) {
+        console.error("Dashboard error:", error);
+
+        nameElement.textContent =
+            user.displayName || "My Account";
+
+        balanceElement.textContent = "Unavailable";
+
+        transactionElement.innerHTML = `
+            <div class="error-message">
+                Dashboard information is temporarily unavailable.
+                Please try again later.
+            </div>
+        `;
+    }
+}
+
+function renderTransactions(transactions) {
+    if (!transactions.length) {
+        transactionElement.innerHTML = `
+            <div class="empty-state">
+                No transactions yet. Your activities will appear here.
+            </div>
+        `;
+        return;
+    }
+
+    transactionElement.innerHTML = transactions
+        .slice(0, 5)
+        .map(transaction => {
+            const name = escapeHTML(transaction.description || transaction.type || "Transaction");
+            const date = escapeHTML(transaction.date || "");
+            const status = escapeHTML(transaction.status || "Pending");
+            const amount = Number(transaction.amount || 0);
+            const isCredit = transaction.direction === "credit";
+
+            return `
+                <div class="transaction-item">
+                    <div class="transaction-left">
+                        <div class="transaction-icon">
+                            ${isCredit ? "↙" : "↗"}
+                        </div>
+
+                        <div>
+                            <div class="transaction-name">${name}</div>
+                            <div class="transaction-date">${date}</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="transaction-amount">
+                            ${isCredit ? "+" : "-"}${formatMoney(amount)}
+                        </div>
+                        <div class="transaction-status">${status}</div>
+                    </div>
+                </div>
+            `;
+        })
+        .join("");
+}
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    await loadDashboard(user);
+});
+</script>
+
+</body>
+  </html>
+  
