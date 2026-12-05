@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0759db">
+<title>About My VTU</title>
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:#f4f7fc;
+    color:#17233c;
+}
+
+.header {
+    background:linear-gradient(135deg,#0759db,#073b9c);
+    color:white;
+    padding:22px 20px 35px;
+    border-radius:0 0 25px 25px;
+}
+
+.top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.back {
+    color:white;
+    text-decoration:none;
+    font-size:14px;
+}
+
+.brand {
+    font-size:13px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.header h2 {
+    font-size:25px;
+    margin-top:30px;
+}
+
+.header p {
+    font-size:13px;
+    color:#dce8ff;
+    line-height:1.6;
+    margin-top:9px;
+}
+
+.container {
+    max-width:600px;
+    margin:auto;
+    padding:20px 15px;
+}
+
+.card {
+    background:white;
+    border-radius:17px;
+    padding:20px;
+    margin-bottom:16px;
+    box-shadow:0 4px 18px #173c7410;
+}
+
+.logo-area {
+    text-align:center;
+    padding:12px 0 20px;
+}
+
+.logo {
+    width:75px;
+    height:75px;
+    margin:auto;
+    border-radius:22px;
+    background:linear-gradient(135deg,#0759db,#073b9c);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:28px;
+    font-weight:bold;
+    box-shadow:0 8px 20px #0759db30;
+}
+
+.logo-area h3 {
+    color:#073b9c;
+    font-size:23px;
+    margin-top:14px;
+}
+
+.logo-area p {
+    color:#77849a;
+    font-size:12px;
+    margin-top:7px;
+}
+
+.title {
+    color:#073b9c;
+    font-size:17px;
+    font-weight:bold;
+    margin-bottom:12px;
+}
+
+.description {
+    color:#68778d;
+    font-size:13px;
+    line-height:1.8;
+}
+
+.service {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 0;
+    border-bottom:1px solid #edf0f5;
+}
+
+.service:last-child {
+    border-bottom:none;
+    padding-bottom:0;
+}
+
+.service-icon {
+    width:45px;
+    height:45px;
+    border-radius:13px;
+    background:#edf4ff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:21px;
+    flex-shrink:0;
+}
+
+.service-info strong {
+    font-size:14px;
+    color:#17233c;
+}
+
+.service-info p {
+    font-size:11px;
+    color:#77849a;
+    line-height:1.5;
+    margin-top:5px;
+}
+
+.highlight {
+    background:#edf4ff;
+    border-radius:13px;
+    padding:16px;
+    margin-top:12px;
+}
+
+.highlight strong {
+    display:block;
+    color:#0759db;
+    font-size:14px;
+    margin-bottom:7px;
+}
+
+.highlight p {
+    font-size:12px;
+    color:#47638d;
+    line-height:1.7;
+}
+
+.contact-link {
+    display:block;
+    text-decoration:none;
+    color:#0759db;
+    font-size:13px;
+    font-weight:bold;
+    margin-top:14px;
+}
+
+.version {
+    text-align:center;
+    color:#98a2b3;
+    font-size:11px;
+    padding:12px;
+    line-height:1.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="top">
+        <a href="profile.html" class="back">← Back to Profile</a>
+        <span class="brand">MY VTU</span>
+    </div>
+
+    <h2>About My VTU</h2>
+
+    <p>
+        Your digital services platform, designed to make everyday
+        transactions easier and more convenient.
+    </p>
+
+</header>
+
+<main class="container">
+
+    <section class="card logo-area">
+
+        <div class="logo">VTU</div>
+
+        <h3>My VTU</h3>
+
+        <p>Simple. Convenient. Connected.</p>
+
+    </section>
+
+    <section class="card">
+
+        <div class="title">Who We Are</div>
+
+        <p class="description">
+            My VTU is a digital services platform built to make
+            essential everyday services easier to access.
+
+            Our platform brings airtime purchases, mobile data,
+            electricity payments and cable TV subscriptions
+            together in one convenient place.
+
+            We aim to provide customers with a smooth,
+            straightforward and reliable digital experience.
+        </p>
+
+    </section>
+
+    <section class="card">
+
+        <div class="title">Our Services</div>
+
+        <div class="service">
+            <div class="service-icon">📱</div>
+            <div class="service-info">
+                <strong>Airtime Recharge</strong>
+                <p>Recharge supported mobile networks conveniently.</p>
+            </div>
+        </div>
+
+        <div class="service">
+            <div class="service-icon">🌐</div>
+            <div class="service-info">
+                <strong>Mobile Data</strong>
+                <p>Choose available data plans for supported networks.</p>
+            </div>
+        </div>
+
+        <div class="service">
+            <div class="service-icon">⚡</div>
+            <div class="service-info">
+                <strong>Electricity Payments</strong>
+                <p>Pay supported electricity distribution companies.</p>
+            </div>
+        </div>
+
+        <div class="service">
+            <div class="service-icon">📺</div>
+            <div class="service-info">
+                <strong>Cable TV Subscriptions</strong>
+                <p>Renew supported DStv, GOtv and StarTimes packages.</p>
+            </div>
+        </div>
+
+        <div class="service">
+            <div class="service-icon">💳</div>
+            <div class="service-info">
+                <strong>Digital Wallet</strong>
+                <p>Manage your available wallet balance and funding.</p>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <div class="title">Our Mission</div>
+
+        <p class="description">
+            Our mission is to make digital services more accessible
+            by providing a convenient platform where customers can
+            manage essential transactions with ease.
+        </p>
+
+        <div class="highlight">
+            <strong>Our Commitment</strong>
+            <p>
+                We are committed to improving the customer experience,
+                protecting account information and providing helpful
+                support when customers need assistance.
+            </p>
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <div class="title">Customer Support</div>
+
+        <p class="description">
+            Need help with a transaction or your account?
+            Our AI support assistant is available to help first.
+            Issues requiring human attention can be escalated
+            to the My VTU admin team.
+        </p>
+
+        <a href="support.html" class="contact-link">
+            Visit Help & Support →
+        </a>
+
+    </section>
+
+    <section class="card">
+
+        <div class="title">Your Privacy Matters</div>
+
+        <p class="description">
+            We take customer privacy and account security seriously.
+            Please review our privacy policy and terms to understand
+            how the platform operates.
+        </p>
+
+        <a href="privacy.html" class="contact-link">
+            Privacy Policy →
+        </a>
+
+        <a href="terms.html" class="contact-link">
+            Terms & Conditions →
+        </a>
+
+    </section>
+
+    <div class="version">
+        <strong>My VTU</strong><br>
+        Digital Services Platform<br>
+        © 2026 My VTU. All rights reserved.
+    </div>
+
+</main>
+
+</body>
+  </html>
+  
