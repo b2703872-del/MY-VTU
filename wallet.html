@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My VTU - Fund Wallet</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#f3f7ff;
+  color:#17233c;
+}
+header{
+  background:linear-gradient(135deg,#0759db,#073b9c);
+  color:white;
+  padding:22px 18px;
+}
+.top{
+  max-width:600px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.back{
+  color:white;
+  text-decoration:none;
+  font-size:27px;
+}
+header h2{font-size:20px}
+header p{font-size:12px;opacity:.85;margin-top:4px}
+.container{
+  max-width:600px;
+  margin:22px auto;
+  padding:0 16px 35px;
+}
+.balance{
+  background:linear-gradient(135deg,#0759db,#073b9c);
+  color:white;
+  padding:23px;
+  border-radius:18px;
+  box-shadow:0 9px 25px rgba(7,65,160,.18);
+  margin-bottom:22px;
+}
+.balance small{opacity:.85;font-size:13px}
+.balance h1{font-size:30px;margin-top:10px}
+.balance p{font-size:12px;margin-top:8px;opacity:.8}
+.card{
+  background:white;
+  padding:21px;
+  border-radius:17px;
+  box-shadow:0 5px 20px rgba(20,60,120,.06);
+  margin-bottom:17px;
+}
+.card h3{font-size:17px;margin-bottom:8px}
+.sub{font-size:12px;color:#8490a5;margin-bottom:18px}
+.amounts{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.amount{
+  border:1px solid #dce6f5;
+  background:#f8faff;
+  color:#0759db;
+  padding:13px 5px;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.amount.active{
+  background:#0759db;
+  color:white;
+  border-color:#0759db;
+}
+label{
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin:19px 0 8px;
+}
+input{
+  width:100%;
+  padding:15px;
+  border:1px solid #dce4f0;
+  border-radius:10px;
+  outline:none;
+  font-size:16px;
+}
+input:focus{border-color:#0759db}
+button.pay{
+  width:100%;
+  border:0;
+  padding:16px;
+  border-radius:11px;
+  margin-top:20px;
+  background:linear-gradient(135deg,#0759db,#073b9c);
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.6}
+.notice{
+  background:#edf4ff;
+  padding:13px;
+  border-radius:10px;
+  color:#526078;
+  font-size:12px;
+  line-height:1.6;
+  margin-top:15px;
+}
+.message{
+  display:none;
+  padding:13px;
+  border-radius:10px;
+  margin-top:14px;
+  font-size:13px;
+  line-height:1.5;
+}
+.error{display:block;background:#fff0f0;color:#c62828}
+.success{display:block;background:#eaf8ef;color:#18763b}
+footer{
+  text-align:center;
+  font-size:11px;
+  color:#9aa4b5;
+  padding:15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="top">
+    <a class="back" href="dashboard.html">‹</a>
+    <div>
+      <h2>Fund Wallet</h2>
+      <p>Add money securely to your My VTU wallet</p>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="balance">
+    <small>Available Wallet Balance</small>
+    <h1 id="balance">₦0.00</h1>
+    <p>Your wallet balance</p>
+  </section>
+
+  <section class="card">
+    <h3>Add Money</h3>
+    <p class="sub">Select an amount or enter your preferred amount.</p>
+
+    <div class="amounts">
+      <button class="amount" type="button" data-amount="100">₦100</button>
+      <button class="amount" type="button" data-amount="200">₦200</button>
+      <button class="amount" type="button" data-amount="500">₦500</button>
+      <button class="amount" type="button" data-amount="1000">₦1,000</button>
+      <button class="amount" type="button" data-amount="2000">₦2,000</button>
+      <button class="amount" type="button" data-amount="5000">₦5,000</button>
+    </div>
+
+    <label for="amount">Enter Amount (₦)</label>
+    <input id="amount" type="number" min="100" step="1"
+      placeholder="Minimum funding amount is ₦100">
+
+    <button class="pay" id="payButton" type="button">
+      Continue to Payment
+    </button>
+
+    <div id="message" class="message"></div>
+
+    <div class="notice">
+      <strong>Secure Payment</strong><br>
+      Payments are processed through Paystack. Your wallet will only
+      be credited after the server verifies a successful payment.
+    </div>
+  </section>
+
+  <footer>© 2026 My VTU. All rights reserved.</footer>
+
+</main>
+
+<script type="module">
+import {auth} from "./firebase.js";
+import {onAuthStateChanged} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const API = "https://my-vtu-2kyj.vercel.app";
+
+const amountInput = document.getElementById("amount");
+const payButton = document.getElementById("payButton");
+const message = document.getElementById("message");
+const balanceDisplay = document.getElementById("balance");
+
+let currentUser = null;
+
+function showMessage(text,type){
+  message.className = "message " + type;
+  message.textContent = text;
+}
+
+function money(value){
+  return "₦" + Number(value || 0).toLocaleString("en-NG",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+document.querySelectorAll(".amount").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".amount").forEach(item=>
+      item.classList.remove("active")
+    );
+    button.classList.add("active");
+    amountInput.value = button.dataset.amount;
+  });
+});
+
+amountInput.addEventListener("input",()=>{
+  document.querySelectorAll(".amount").forEach(item=>
+    item.classList.remove("active")
+  );
+});
+
+async function getToken(){
+  if(!currentUser) throw new Error("Please log in again.");
+  return await currentUser.getIdToken();
+}
+
+async function loadBalance(){
+  try{
+    const token = await getToken();
+
+    const response = await fetch(API + "/api/wallet/balance",{
+      headers:{Authorization:"Bearer " + token}
+    });
+
+    const result = await response.json();
+
+    if(!response.ok || !result.success){
+      throw new Error(result.message || "Unable to load wallet balance.");
+    }
+
+    balanceDisplay.textContent = money(result.balance);
+  }catch(error){
+    balanceDisplay.textContent = "Unavailable";
+    console.error("Wallet balance:",error);
+  }
+}
+
+async function verifyReturnedPayment(){
+  const params = new URLSearchParams(location.search);
+  const reference = params.get("reference");
+
+  if(!reference) return;
+
+  showMessage("Verifying your payment. Please wait...","success");
+
+  try{
+    const token = await getToken();
+
+    const response = await fetch(
+      API + "/api/payments/paystack/verify?reference=" +
+      encodeURIComponent(reference),
+      {headers:{Authorization:"Bearer " + token}}
+    );
+
+    const result = await response.json();
+
+    if(!response.ok || !result.success){
+      throw new Error(result.message || "Payment verification failed.");
+    }
+
+    showMessage(
+      result.message || "Payment verified successfully.",
+      "success"
+    );
+
+    await loadBalance();
+
+    history.replaceState({},document.title,location.pathname);
+  }catch(error){
+    showMessage(error.message,"error");
+  }
+}
+
+payButton.addEventListener("click",async()=>{
+  const amount = Number(amountInput.value);
+
+  if(!Number.isFinite(amount) || amount < 100 || !Number.isInteger(amount)){
+    showMessage("Enter a valid whole amount of at least ₦100.","error");
+    return;
+  }
+
+  payButton.disabled = true;
+  payButton.textContent = "Connecting to Paystack...";
+
+  try{
+    const token = await getToken();
+
+    const response = await fetch(
+      API + "/api/payments/paystack/initialize",
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          Authorization:"Bearer " + token
+        },
+        body:JSON.stringify({
+          amount:amount,
+          callback_url:location.origin + location.pathname
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if(!response.ok || !result.success || !result.authorizationUrl){
+      throw new Error(result.message || "Unable to start payment.");
+    }
+
+    location.href = result.authorizationUrl;
+
+  }catch(error){
+    showMessage(error.message || "Payment could not be started.","error");
+    payButton.disabled = false;
+    payButton.textContent = "Continue to Payment";
+  }
+});
+
+onAuthStateChanged(auth,async user=>{
+  if(!user){
+    location.href = "login.html";
+    return;
+  }
+
+  currentUser = user;
+  await loadBalance();
+  await verifyReturnedPayment();
+});
+</script>
+
+</body>
+  </html>
+  
