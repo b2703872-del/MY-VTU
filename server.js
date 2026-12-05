@@ -5,12 +5,19 @@ const admin = require("firebase-admin");
 const bcrypt = require("bcryptjs");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 require("dotenv").config();
 
 const app = express();
 
 app.use(cors());
-app.use(express.json({ limit: "20kb" }));
+
+app.use(express.json({
+  limit: "20kb",
+  verify: (req, res, buf) => {
+    req.rawBody = Buffer.from(buf);
+  }
+}));
 
 // =====================================
 // FIREBASE ADMIN CONNECTION
@@ -59,9 +66,16 @@ try {
 const db = () => admin.firestore();
 const users = () => db().collection("users");
 const auth = () => admin.auth();
+const admins = () => db().collection("admins");
+const transactions = () => db().collection("transactions");
+const payments = () => db().collection("paystackPayments");
+const referrals = () => db().collection("referrals");
+const logs = () => db().collection("adminLogs");
+
+const FieldValue = admin.firestore.FieldValue;
 
 // =====================================
-// PHONE NUMBER VALIDATION
+// GENERAL HELPERS
 // =====================================
 
 function normalizePhone(phone) {
@@ -78,6 +92,58 @@ function normalizePhone(phone) {
   }
 
   return null;
+}
+
+function makeReferralCode() {
+  return "MYVTU" + crypto.randomBytes(4).toString("hex").toUpperCase();
+}
+
+function getPaystackCustomerEmail(user) {
+  const phone = String(user.phoneNumber || "")
+    .replace(/\D/g, "");
+
+  if (!phone) {
+    throw new Error("Customer phone number is missing");
+  }
+
+  return `customer-${phone}@myvtu.com.ng`;
+}
+
+async function paystackRequest(endpoint, method = "GET", body = null) {
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+
+  if (!secret) {
+    throw new Error("Paystack secret key is not configured");
+  }
+
+  const response = await fetch(
+    "https://api.paystack.co" + endpoint,
+    {
+      method,
+      headers: {
+        Authorization: "Bearer " + secret,
+        "Content-Type": "application/json"
+      },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.status) {
+    throw new Error(result.message || "Paystack request failed");
+  }
+
+  return result.data;
+}
+
+async function writeAdminLog(uid, action, details = {}) {
+  await logs().add({
+    adminUid: uid,
+    action,
+    details,
+    createdAt: FieldValue.serverTimestamp()
+  });
 }
 
 // =====================================
@@ -107,7 +173,6 @@ async function requireAuth(req, res, next) {
     }
 
     req.user = await auth().verifyIdToken(token, true);
-
     next();
 
   } catch (error) {
@@ -119,7 +184,81 @@ async function requireAuth(req, res, next) {
 }
 
 // =====================================
-// PIN VERIFICATION
+// ADMIN PERMISSIONS
+// =====================================
+
+const ALLOWED_PERMISSIONS = [
+  "customers.view",
+  "customers.manage",
+  "transactions.view",
+  "transactions.manage",
+  "wallet.view",
+  "wallet.manage",
+  "reports.view",
+  "referrals.view",
+  "referrals.manage",
+  "staff.view",
+  "staff.manage",
+  "vendors.view",
+  "settings.manage"
+];
+
+async function requireAdmin(req, res, next) {
+  try {
+    const snapshot = await admins().doc(req.user.uid).get();
+
+    if (!snapshot.exists) {
+      return res.status(403).json({
+        success: false,
+        message: "Admin access required"
+      });
+    }
+
+    const data = snapshot.data();
+
+    if (data.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Admin account is unavailable"
+      });
+    }
+
+    req.admin = {
+      uid: req.user.uid,
+      ...data
+    };
+
+    next();
+
+  } catch (error) {
+    console.error("Admin check error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Could not verify admin account"
+    });
+  }
+}
+
+function requirePermission(permission) {
+  return (req, res, next) => {
+    if (
+      req.admin.role === "owner" ||
+      (Array.isArray(req.admin.permissions) &&
+       req.admin.permissions.includes(permission))
+    ) {
+      return next();
+    }
+
+    return res.status(403).json({
+      success: false,
+      message: "You do not have permission for this action"
+    });
+  };
+}
+
+// =====================================
+// PURCHASE PIN VERIFICATION
 // =====================================
 
 async function verifyPurchasePin(uid, pin) {
@@ -210,10 +349,7 @@ app.get("/api/health", async (req, res) => {
       throw new Error(firebaseError || "Firebase unavailable");
     }
 
-    await db()
-      .collection("_health_check")
-      .limit(1)
-      .get();
+    await db().collection("_health_check").limit(1).get();
 
     res.json({
       success: true,
@@ -269,7 +405,6 @@ app.post("/api/auth/check-phone", async (req, res) => {
 
 // =====================================
 // REGISTER
-// No OTP and no purchase PIN
 // =====================================
 
 app.post("/api/auth/register", async (req, res) => {
@@ -283,8 +418,7 @@ app.post("/api/auth/register", async (req, res) => {
       });
     }
 
-    const { fullName, phone, password } = req.body;
-
+    const { fullName, phone, password, referralCode } = req.body;
     const phoneNumber = normalizePhone(phone);
 
     if (
@@ -326,6 +460,24 @@ app.post("/api/auth/register", async (req, res) => {
       });
     }
 
+    let referrerUid = null;
+    let cleanReferralCode = null;
+
+    if (referralCode) {
+      cleanReferralCode = String(referralCode)
+        .trim()
+        .toUpperCase();
+
+      const referrerResult = await users()
+        .where("referralCode", "==", cleanReferralCode)
+        .limit(1)
+        .get();
+
+      if (!referrerResult.empty) {
+        referrerUid = referrerResult.docs[0].id;
+      }
+    }
+
     try {
       await auth().getUserByPhoneNumber(phoneNumber);
 
@@ -350,6 +502,17 @@ app.post("/api/auth/register", async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 12);
 
+    let referral = makeReferralCode();
+
+    while (
+      !(await users()
+        .where("referralCode", "==", referral)
+        .limit(1)
+        .get()).empty
+    ) {
+      referral = makeReferralCode();
+    }
+
     await users().doc(createdUid).set({
       uid: createdUid,
       fullName: cleanName,
@@ -361,15 +524,29 @@ app.post("/api/auth/register", async (req, res) => {
       purchasePinHash: null,
       pinFailedAttempts: 0,
       pinLockedUntil: 0,
-      createdAt: admin.firestore.FieldValue.serverTimestamp()
+      referralCode: referral,
+      referredBy: referrerUid,
+      createdAt: FieldValue.serverTimestamp()
     });
+
+    if (referrerUid) {
+      await referrals().doc(createdUid).set({
+        referredUserId: createdUid,
+        referrerUserId: referrerUid,
+        referralCode: cleanReferralCode,
+        rewardAmount: 10,
+        status: "pending",
+        createdAt: FieldValue.serverTimestamp()
+      });
+    }
 
     const customToken = await auth().createCustomToken(createdUid);
 
     res.status(201).json({
       success: true,
       message: "My VTU account created successfully",
-      customToken
+      customToken,
+      referralCode: referral
     });
 
   } catch (error) {
@@ -378,8 +555,9 @@ app.post("/api/auth/register", async (req, res) => {
     if (createdUid) {
       try {
         await auth().deleteUser(createdUid);
-      } catch (deleteError) {
-        console.error("Account cleanup error:", deleteError.message);
+        await users().doc(createdUid).delete();
+      } catch (cleanupError) {
+        console.error("Account cleanup error:", cleanupError.message);
       }
     }
 
@@ -413,10 +591,7 @@ app.post("/api/auth/login", async (req, res) => {
     const phoneNumber = normalizePhone(req.body.phone);
     const password = req.body.password;
 
-    if (
-      !phoneNumber ||
-      typeof password !== "string"
-    ) {
+    if (!phoneNumber || typeof password !== "string") {
       return res.status(400).json({
         success: false,
         message: "Enter a valid phone number and password"
@@ -457,9 +632,7 @@ app.post("/api/auth/login", async (req, res) => {
       });
     }
 
-    const customToken = await auth().createCustomToken(
-      userDoc.id
-    );
+    const customToken = await auth().createCustomToken(userDoc.id);
 
     res.json({
       success: true,
@@ -479,7 +652,6 @@ app.post("/api/auth/login", async (req, res) => {
 
 // =====================================
 // RESET PASSWORD
-// Requires verified Firebase phone login
 // =====================================
 
 app.post("/api/auth/reset-password", requireAuth, async (req, res) => {
@@ -497,7 +669,6 @@ app.post("/api/auth/reset-password", requireAuth, async (req, res) => {
       });
     }
 
-    // Only accept a Firebase phone-verified session.
     const provider = req.user.firebase &&
       req.user.firebase.sign_in_provider;
 
@@ -508,9 +679,7 @@ app.post("/api/auth/reset-password", requireAuth, async (req, res) => {
       });
     }
 
-    const verifiedPhone = normalizePhone(
-      req.user.phone_number
-    );
+    const verifiedPhone = normalizePhone(req.user.phone_number);
 
     if (!verifiedPhone) {
       return res.status(403).json({
@@ -531,18 +700,10 @@ app.post("/api/auth/reset-password", requireAuth, async (req, res) => {
 
     const user = userSnapshot.data();
 
-    // Make sure the verified number belongs to this account.
-    if (user.phoneNumber !== verifiedPhone) {
+    if (user.phoneNumber !== verifiedPhone || user.status !== "active") {
       return res.status(403).json({
         success: false,
-        message: "Verified phone does not match this account"
-      });
-    }
-
-    if (user.status !== "active") {
-      return res.status(403).json({
-        success: false,
-        message: "This account is unavailable"
+        message: "Account verification failed"
       });
     }
 
@@ -550,11 +711,9 @@ app.post("/api/auth/reset-password", requireAuth, async (req, res) => {
 
     await userRef.update({
       passwordHash,
-      passwordUpdatedAt:
-        admin.firestore.FieldValue.serverTimestamp()
+      passwordUpdatedAt: FieldValue.serverTimestamp()
     });
 
-    // Revoke existing Firebase refresh sessions.
     await auth().revokeRefreshTokens(req.user.uid);
 
     res.json({
@@ -632,7 +791,7 @@ app.post("/api/pin/change", requireAuth, async (req, res) => {
       purchasePinHash: newHash,
       pinFailedAttempts: 0,
       pinLockedUntil: 0,
-      pinUpdatedAt: admin.firestore.FieldValue.serverTimestamp()
+      pinUpdatedAt: FieldValue.serverTimestamp()
     });
 
     res.json({
@@ -651,8 +810,77 @@ app.post("/api/pin/change", requireAuth, async (req, res) => {
 });
 
 // =====================================
-// SERVERLESS EXPORT FOR VERCEL
+// WALLET BALANCE
 // =====================================
 
-module.exports = app;
-                      
+app.get("/api/wallet/balance", requireAuth, async (req, res) => {
+  try {
+    const snapshot = await users().doc(req.user.uid).get();
+
+    if (!snapshot.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "Wallet account not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      balance: Number(snapshot.data().walletBalance || 0)
+    });
+
+  } catch (error) {
+    console.error("Wallet balance error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Could not load wallet balance"
+    });
+  }
+});
+
+// =====================================
+// PAYSTACK INITIALIZE WALLET FUNDING
+// =====================================
+
+app.post(
+  "/api/payments/paystack/initialize",
+  requireAuth,
+  async (req, res) => {
+    try {
+      const amount = Number(req.body.amount);
+
+      if (
+        !Number.isFinite(amount) ||
+        amount < 100 ||
+        amount > 500000 ||
+        !Number.isInteger(amount)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Funding amount must be between ₦100 and ₦500,000"
+        });
+      }
+
+      const userSnapshot = await users().doc(req.user.uid).get();
+
+      if (!userSnapshot.exists) {
+        return res.status(404).json({
+          success: false,
+          message: "Customer account not found"
+        });
+      }
+
+      const user = userSnapshot.data();
+
+      if (user.status !== "active") {
+        return res.status(403).json({
+          success: false,
+          message: "Account is unavailable"
+        });
+      }
+
+      const reference =
+        "MYVTU_" + crypto.randomUUID().replace(/-/g, "");
+
+      const callbackUrl = String(req.body.callback_url
