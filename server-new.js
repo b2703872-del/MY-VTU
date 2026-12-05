@@ -846,3 +846,683 @@ app.post(
   async (req, res) => {
     try {
       const secret =
+      req.headers["x-admin-bootstrap-secret"] || "";
+
+      const configuredSecret = process.env.ADMIN_BOOTSTRAP_SECRET;
+      const ownerPhone = normalizePhone(
+        process.env.PRIMARY_ADMIN_PHONE || ""
+      );
+
+      if (!configuredSecret || !ownerPhone) {
+        return res.status(503).json({
+          success: false,
+          message: "Owner setup is not configured"
+        });
+      }
+
+      if (
+        !secret ||
+        secret.length !== configuredSecret.length ||
+        !crypto.timingSafeEqual(
+          Buffer.from(secret),
+          Buffer.from(configuredSecret)
+        )
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Invalid setup secret"
+        });
+      }
+
+      const userRef = users().doc(req.user.uid);
+      const userSnapshot = await userRef.get();
+
+      if (!userSnapshot.exists) {
+        return res.status(404).json({
+          success: false,
+          message: "User account not found"
+        });
+      }
+
+      const user = userSnapshot.data();
+
+      if (user.phoneNumber !== ownerPhone) {
+        return res.status(403).json({
+          success: false,
+          message: "This phone number is not the configured owner"
+        });
+      }
+
+      await admins().doc(req.user.uid).set({
+        uid: req.user.uid,
+        fullName: user.fullName,
+        phoneNumber: user.phoneNumber,
+        role: "owner",
+        status: "active",
+        permissions: ["all"],
+        createdAt: FV.serverTimestamp()
+      });
+
+      await logAdmin(req.user.uid, "OWNER_INITIALIZED");
+
+      res.json({
+        success: true,
+        message: "Owner admin initialized"
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Owner setup failed");
+    }
+  }
+);
+
+// ======================================
+// ADMIN PERMISSIONS
+// ======================================
+
+const ALLOWED_PERMISSIONS = [
+  "view_dashboard",
+  "manage_customers",
+  "manage_transactions",
+  "manage_wallets",
+  "manage_referrals",
+  "manage_staff",
+  "manage_services",
+  "manage_support",
+  "view_reports",
+  "manage_settings",
+  "view_logs",
+  "manage_vendors"
+];
+
+// ======================================
+// ADMIN OVERVIEW
+// ======================================
+
+app.get(
+  "/api/admin/overview",
+  requireAuth,
+  requireAdmin,
+  permission("view_dashboard"),
+  async (req, res) => {
+    try {
+      const [customerResult, transactionResult, referralResult] =
+        await Promise.all([
+          users().where("role", "==", "customer").get(),
+          transactions().get(),
+          referrals().get()
+        ]);
+
+      let totalWalletBalance = 0;
+
+      customerResult.docs.forEach(doc => {
+        totalWalletBalance += Number(
+          doc.data().walletBalance || 0
+        );
+      });
+
+      res.json({
+        success: true,
+        customers: customerResult.size,
+        transactions: transactionResult.size,
+        referrals: referralResult.size,
+        totalWalletBalance
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Could not load admin overview");
+    }
+  }
+);
+
+// ======================================
+// ADMIN CUSTOMER MANAGEMENT
+// ======================================
+
+app.get(
+  "/api/admin/customers",
+  requireAuth,
+  requireAdmin,
+  permission("manage_customers"),
+  async (req, res) => {
+    try {
+      const result = await users()
+        .where("role", "==", "customer")
+        .limit(100)
+        .get();
+
+      const customers = result.docs.map(doc => {
+        const user = doc.data();
+
+        return {
+          uid: doc.id,
+          fullName: user.fullName,
+          phoneNumber: user.phoneNumber,
+          status: user.status,
+          walletBalance: Number(user.walletBalance || 0),
+          createdAt: user.createdAt || null
+        };
+      });
+
+      res.json({
+        success: true,
+        customers
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Could not load customers");
+    }
+  }
+);
+
+// ======================================
+// SUSPEND CUSTOMER
+// ======================================
+
+app.post(
+  "/api/admin/customers/:uid/suspend",
+  requireAuth,
+  requireAdmin,
+  permission("manage_customers"),
+  async (req, res) => {
+    try {
+      const uid = req.params.uid;
+
+      if (uid === req.user.uid) {
+        return res.status(400).json({
+          success: false,
+          message: "You cannot suspend yourself"
+        });
+      }
+
+      const userRef = users().doc(uid);
+      const snapshot = await userRef.get();
+
+      if (!snapshot.exists || snapshot.data().role !== "customer") {
+        return res.status(404).json({
+          success: false,
+          message: "Customer not found"
+        });
+      }
+
+      await userRef.update({
+        status: "suspended",
+        suspendedAt: FV.serverTimestamp()
+      });
+
+      await auth().revokeRefreshTokens(uid);
+
+      await logAdmin(req.user.uid, "CUSTOMER_SUSPENDED", {
+        customerUid: uid
+      });
+
+      res.json({
+        success: true,
+        message: "Customer suspended"
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Could not suspend customer");
+    }
+  }
+);
+
+// ======================================
+// RESTORE CUSTOMER
+// ======================================
+
+app.post(
+  "/api/admin/customers/:uid/restore",
+  requireAuth,
+  requireAdmin,
+  permission("manage_customers"),
+  async (req, res) => {
+    try {
+      const uid = req.params.uid;
+      const userRef = users().doc(uid);
+      const snapshot = await userRef.get();
+
+      if (!snapshot.exists || snapshot.data().role !== "customer") {
+        return res.status(404).json({
+          success: false,
+          message: "Customer not found"
+        });
+      }
+
+      await userRef.update({
+        status: "active",
+        restoredAt: FV.serverTimestamp()
+      });
+
+      await auth().revokeRefreshTokens(uid);
+
+      await logAdmin(req.user.uid, "CUSTOMER_RESTORED", {
+        customerUid: uid
+      });
+
+      res.json({
+        success: true,
+        message: "Customer restored"
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Could not restore customer");
+    }
+  }
+);
+
+// ======================================
+// ADMIN TRANSACTIONS
+// ======================================
+
+app.get(
+  "/api/admin/transactions",
+  requireAuth,
+  requireAdmin,
+  permission("manage_transactions"),
+  async (req, res) => {
+    try {
+      const result = await transactions()
+        .limit(200)
+        .get();
+
+      const items = result.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+
+      res.json({
+        success: true,
+        transactions: items
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Could not load transactions");
+    }
+  }
+);
+
+// ======================================
+// ADMIN REFERRALS
+// ======================================
+
+app.get(
+  "/api/admin/referrals",
+  requireAuth,
+  requireAdmin,
+  permission("manage_referrals"),
+  async (req, res) => {
+    try {
+      const result = await referrals()
+        .limit(200)
+        .get();
+
+      res.json({
+        success: true,
+        referrals: result.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }))
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Could not load referrals");
+    }
+  }
+);
+
+// ======================================
+// CREATE STAFF ACCOUNT
+// ======================================
+
+app.post(
+  "/api/admin/staff",
+  requireAuth,
+  requireAdmin,
+  permission("manage_staff"),
+  async (req, res) => {
+    let uid = null;
+
+    try {
+      const { fullName, phone, password, permissions } = req.body;
+
+      const phoneNumber = normalizePhone(phone);
+      const name = typeof fullName === "string"
+        ? fullName.trim()
+        : "";
+
+      if (!phoneNumber || name.length < 2 || name.length > 100) {
+        return res.status(400).json({
+          success: false,
+          message: "Enter a valid staff name and phone number"
+        });
+      }
+
+      if (
+        typeof password !== "string" ||
+        password.length < 8 ||
+        password.length > 128
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Staff password must be at least 8 characters"
+        });
+      }
+
+      if (!Array.isArray(permissions)) {
+        return res.status(400).json({
+          success: false,
+          message: "Select staff permissions"
+        });
+      }
+
+      const cleanPermissions = [
+        ...new Set(permissions)
+      ];
+
+      if (
+        cleanPermissions.some(
+          item => !ALLOWED_PERMISSIONS.includes(item)
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid permission selected"
+        });
+      }
+
+      const existing = await users()
+        .where("phoneNumber", "==", phoneNumber)
+        .limit(1)
+        .get();
+
+      if (!existing.empty) {
+        return res.status(409).json({
+          success: false,
+          message: "This phone number already has an account"
+        });
+      }
+
+      const staffUser = await auth().createUser({
+        phoneNumber,
+        displayName: name
+      });
+
+      uid = staffUser.uid;
+
+      await users().doc(uid).set({
+        uid,
+        fullName: name,
+        phoneNumber,
+        passwordHash: await bcrypt.hash(password, 12),
+        role: "staff",
+        status: "active",
+        walletBalance: 0,
+        createdAt: FV.serverTimestamp()
+      });
+
+      await admins().doc(uid).set({
+        uid,
+        fullName: name,
+        phoneNumber,
+        role: "staff",
+        status: "active",
+        permissions: cleanPermissions,
+        createdAt: FV.serverTimestamp()
+      });
+
+      await logAdmin(req.user.uid, "STAFF_CREATED", {
+        staffUid: uid
+      });
+
+      res.status(201).json({
+        success: true,
+        message: "Staff account created"
+      });
+
+    } catch (error) {
+      if (uid) {
+        try {
+          await auth().deleteUser(uid);
+          await users().doc(uid).delete();
+          await admins().doc(uid).delete();
+        } catch (_) {}
+      }
+
+      return errorResponse(res, error, "Could not create staff account");
+    }
+  }
+);
+
+// ======================================
+// VIEW STAFF
+// ======================================
+
+app.get(
+  "/api/admin/staff",
+  requireAuth,
+  requireAdmin,
+  permission("manage_staff"),
+  async (req, res) => {
+    try {
+      const result = await admins()
+        .where("role", "==", "staff")
+        .limit(100)
+        .get();
+
+      res.json({
+        success: true,
+        staff: result.docs.map(doc => ({
+          uid: doc.id,
+          ...doc.data()
+        }))
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Could not load staff");
+    }
+  }
+);
+
+// ======================================
+// UPDATE STAFF PERMISSIONS
+// ======================================
+
+app.patch(
+  "/api/admin/staff/:uid/permissions",
+  requireAuth,
+  requireAdmin,
+  permission("manage_staff"),
+  async (req, res) => {
+    try {
+      const uid = req.params.uid;
+      const permissions = req.body.permissions;
+
+      if (!Array.isArray(permissions)) {
+        return res.status(400).json({
+          success: false,
+          message: "Permissions must be a list"
+        });
+      }
+
+      const cleanPermissions = [...new Set(permissions)];
+
+      if (
+        cleanPermissions.some(
+          item => !ALLOWED_PERMISSIONS.includes(item)
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid permission selected"
+        });
+      }
+
+      const staffRef = admins().doc(uid);
+      const staffSnapshot = await staffRef.get();
+
+      if (
+        !staffSnapshot.exists ||
+        staffSnapshot.data().role !== "staff"
+      ) {
+        return res.status(404).json({
+          success: false,
+          message: "Staff account not found"
+        });
+      }
+
+      await staffRef.update({
+        permissions: cleanPermissions,
+        updatedAt: FV.serverTimestamp()
+      });
+
+      await logAdmin(req.user.uid, "STAFF_PERMISSIONS_UPDATED", {
+        staffUid: uid,
+        permissions: cleanPermissions
+      });
+
+      res.json({
+        success: true,
+        message: "Staff permissions updated"
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Could not update permissions");
+    }
+  }
+);
+
+// ======================================
+// SUSPEND / RESTORE STAFF
+// ======================================
+
+app.post(
+  "/api/admin/staff/:uid/status",
+  requireAuth,
+  requireAdmin,
+  permission("manage_staff"),
+  async (req, res) => {
+    try {
+      const uid = req.params.uid;
+      const status = req.body.status;
+
+      if (!["active", "suspended"].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid staff status"
+        });
+      }
+
+      const staffRef = admins().doc(uid);
+      const snapshot = await staffRef.get();
+
+      if (
+        !snapshot.exists ||
+        snapshot.data().role !== "staff"
+      ) {
+        return res.status(404).json({
+          success: false,
+          message: "Staff account not found"
+        });
+      }
+
+      await staffRef.update({
+        status,
+        updatedAt: FV.serverTimestamp()
+      });
+
+      await users().doc(uid).update({ status });
+
+      if (status === "suspended") {
+        await auth().revokeRefreshTokens(uid);
+        await auth().updateUser(uid, { disabled: true });
+      } else {
+        await auth().updateUser(uid, { disabled: false });
+        await auth().revokeRefreshTokens(uid);
+      }
+
+      await logAdmin(req.user.uid, "STAFF_STATUS_UPDATED", {
+        staffUid: uid,
+        status
+      });
+
+      res.json({
+        success: true,
+        message: "Staff status updated"
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Could not update staff status");
+    }
+  }
+);
+
+// ======================================
+// ADMIN LOGS
+// ======================================
+
+app.get(
+  "/api/admin/logs",
+  requireAuth,
+  requireAdmin,
+  permission("view_logs"),
+  async (req, res) => {
+    try {
+      const result = await logs()
+        .orderBy("createdAt", "desc")
+        .limit(100)
+        .get();
+
+      res.json({
+        success: true,
+        logs: result.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }))
+      });
+
+    } catch (error) {
+      return errorResponse(res, error, "Could not load admin logs");
+    }
+  }
+);
+
+// ======================================
+// VENDOR STATUS
+// Real balances require provider API documentation.
+// Never display invented balances.
+// ======================================
+
+app.get(
+  "/api/admin/vendors/status",
+  requireAuth,
+  requireAdmin,
+  permission("manage_vendors"),
+  async (req, res) => {
+    res.json({
+      success: true,
+      vendors: [
+        {
+          name: "ClubKonnect",
+          configured: Boolean(process.env.CLUBKONNECT_API_KEY),
+          balance: null,
+          status: "awaiting_api_documentation"
+        },
+        {
+          name: "VTUKonnect",
+          configured: Boolean(process.env.VTUKONNECT_API_KEY),
+          balance: null,
+          status: "awaiting_api_documentation"
+        }
+      ],
+      message: "Live balances are not available until provider API documentation is integrated."
+    });
+  }
+);
+
+// ======================================
+// SERVER EXPORT
+// ======================================
+
+module.exports = app;
+  
