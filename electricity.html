@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My VTU - Electricity Payment</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5fc;
+  color: #17233c;
+  padding-bottom: 85px;
+}
+
+.header {
+  background: linear-gradient(135deg, #0759db, #073b9c);
+  color: white;
+  padding: 22px;
+  border-radius: 0 0 22px 22px;
+}
+
+.header a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.header h2 {
+  margin-top: 22px;
+  font-size: 23px;
+}
+
+.header p {
+  margin-top: 8px;
+  font-size: 13px;
+  opacity: .9;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 20px 16px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+.notice {
+  background: #eaf1ff;
+  color: #0755c9;
+  padding: 13px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-bottom: 15px;
+  line-height: 1.5;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin: 17px 0 9px;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d9e1ee;
+  border-radius: 9px;
+  outline: none;
+  font-size: 15px;
+  background: white;
+  color: #17233c;
+}
+
+input:focus, select:focus {
+  border-color: #0755c9;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  background: #0755c9;
+  color: white;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 25px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.message {
+  display: none;
+  padding: 12px;
+  border-radius: 9px;
+  margin-top: 15px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.message.error {
+  display: block;
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.message.success {
+  display: block;
+  background: #eaf7ef;
+  color: #18743b;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 0;
+  box-shadow: 0 -3px 15px #00000010;
+}
+
+.nav-item {
+  text-decoration: none;
+  color: #888;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.nav-item span:first-child {
+  font-size: 22px;
+}
+
+.nav-item.active {
+  color: #0755c9;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <a href="dashboard.html">← Back to Home</a>
+  <h2>⚡ Electricity Payment</h2>
+  <p>Purchase electricity units easily with My VTU.</p>
+</header>
+
+<main class="container">
+  <div class="card">
+
+    <div class="notice">
+      Select your electricity distribution company and enter your meter details. Your meter information will be verified before payment.
+    </div>
+
+    <form id="electricityForm">
+
+      <label for="disco">Electricity Distribution Company</label>
+      <select id="disco" required>
+        <option value="">Select DISCO</option>
+        <option value="EKEDC">EKEDC - Eko Electric</option>
+        <option value="IKEDC">IKEDC - Ikeja Electric</option>
+        <option value="AEDC">AEDC - Abuja Electric</option>
+        <option value="KEDC">KEDC - Kano Electric</option>
+        <option value="PHEDC">PHEDC - Port Harcourt Electric</option>
+        <option value="JEDC">JEDC - Jos Electric</option>
+        <option value="IBEDC">IBEDC - Ibadan Electric</option>
+        <option value="KAEDC">KAEDC - Kaduna Electric</option>
+        <option value="EEDC">EEDC - Enugu Electric</option>
+        <option value="BEDC">BEDC - Benin Electric</option>
+        <option value="YEDC">YEDC - Yola Electric</option>
+      </select>
+
+      <label for="meterType">Meter Type</label>
+      <select id="meterType" required>
+        <option value="">Select Meter Type</option>
+        <option value="prepaid">Prepaid</option>
+        <option value="postpaid">Postpaid</option>
+      </select>
+
+      <label for="meterNumber">Meter Number</label>
+      <input
+        type="text"
+        id="meterNumber"
+        placeholder="Enter meter number"
+        inputmode="numeric"
+        required
+      >
+
+      <label for="phone">Customer Phone Number</label>
+      <input
+        type="tel"
+        id="phone"
+        placeholder="08012345678"
+        inputmode="tel"
+        required
+      >
+
+      <label for="amount">Amount (₦)</label>
+      <input
+        type="number"
+        id="amount"
+        placeholder="Enter amount"
+        min="100"
+        step="1"
+        required
+      >
+
+      <div id="message" class="message"></div>
+
+      <button type="submit" id="submitButton" disabled>
+        Continue to Payment
+      </button>
+
+    </form>
+
+  </div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="dashboard.html" class="nav-item active">
+    <span>⌂</span><span>Home</span>
+  </a>
+
+  <a href="history.html" class="nav-item">
+    <span>▤</span><span>History</span>
+  </a>
+
+  <a href="profile.html" class="nav-item">
+    <span>♙</span><span>Profile</span>
+  </a>
+</nav>
+
+<script type="module">
+
+import { auth, onAuthStateChanged } from "./firebase.js";
+
+const API_BASE = "https://my-vtu-2kyj.vercel.app";
+
+let currentUser = null;
+let authReady = false;
+
+const form = document.getElementById("electricityForm");
+const button = document.getElementById("submitButton");
+const message = document.getElementById("message");
+
+function showMessage(text, type = "error") {
+  message.textContent = text;
+  message.className = "message " + type;
+}
+
+function clearMessage() {
+  message.textContent = "";
+  message.className = "message";
+}
+
+onAuthStateChanged(auth, user => {
+  authReady = true;
+  currentUser = user;
+
+  button.disabled = !user;
+
+  if (!user) {
+    showMessage("Please log in before purchasing electricity.");
+  } else {
+    clearMessage();
+  }
+});
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+  clearMessage();
+
+  if (!authReady) {
+    showMessage("Please wait while your account is checked.");
+    return;
+  }
+
+  if (!currentUser) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  const disco = document.getElementById("disco").value;
+  const meterType = document.getElementById("meterType").value;
+  const meter = document.getElementById("meterNumber").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const amount = Number(document.getElementById("amount").value);
+
+  if (!disco || !meterType || !meter || !phone ||
+      !Number.isFinite(amount) || amount < 100) {
+    showMessage("Please enter all details correctly. Minimum amount is ₦100.");
+    return;
+  }
+
+  if (!/^\d+$/.test(meter)) {
+    showMessage("Please enter a valid numeric meter number.");
+    return;
+  }
+
+  if (!/^(0\d{10}|\+234\d{10}|234\d{10})$/.test(phone)) {
+    showMessage("Please enter a valid Nigerian phone number.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Please wait...";
+
+  try {
+    const token = await currentUser.getIdToken();
+
+    const response = await fetch(API_BASE + "/api/bills/purchase", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        service: "electricity",
+        disco,
+        meterType,
+        meterNumber: meter,
+        phoneNumber: phone,
+        amount,
+        requestId: crypto.randomUUID()
+      })
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok || result.success !== true) {
+      throw new Error(
+        result.message || "Electricity payment is not available yet. Please try again later."
+      );
+    }
+
+    showMessage(
+      result.message || "Your electricity payment request was received.",
+      "success"
+    );
+
+  } catch (error) {
+    showMessage(error.message || "Unable to process your request.");
+  } finally {
+    button.disabled = !currentUser;
+    button.textContent = "Continue to Payment";
+  }
+});
+
+</script>
+
+</body>
+  </html>
+  
