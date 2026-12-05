@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0759db">
+<title>My VTU - Security</title>
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:#f4f7fc;
+    color:#17233c;
+}
+
+.header {
+    background:linear-gradient(135deg,#0759db,#073b9c);
+    color:white;
+    padding:22px 20px 30px;
+    border-radius:0 0 25px 25px;
+}
+
+.top {
+    display:flex;
+    justify-content:space-between;
+}
+
+.back {
+    color:white;
+    text-decoration:none;
+    font-size:14px;
+}
+
+.brand {
+    font-size:13px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.header h2 {
+    margin-top:27px;
+    font-size:23px;
+}
+
+.header p {
+    margin-top:8px;
+    font-size:13px;
+    color:#dce8ff;
+}
+
+.container {
+    max-width:550px;
+    margin:auto;
+    padding:20px 15px;
+}
+
+.card {
+    background:white;
+    padding:20px;
+    border-radius:17px;
+    margin-bottom:17px;
+    box-shadow:0 4px 18px #173c7410;
+}
+
+.title {
+    font-size:16px;
+    font-weight:bold;
+    color:#073b9c;
+    margin-bottom:15px;
+}
+
+.description {
+    font-size:12px;
+    color:#77849a;
+    line-height:1.6;
+    margin-bottom:15px;
+}
+
+label {
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin:16px 0 9px;
+}
+
+input {
+    width:100%;
+    padding:15px;
+    border:1px solid #e2e9f3;
+    border-radius:11px;
+    outline:none;
+    font-size:14px;
+}
+
+input:focus {
+    border-color:#0759db;
+}
+
+.password-wrap {
+    position:relative;
+}
+
+.password-wrap input {
+    padding-right:65px;
+}
+
+.toggle {
+    position:absolute;
+    right:13px;
+    top:15px;
+    border:0;
+    background:none;
+    color:#0759db;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.primary {
+    width:100%;
+    border:0;
+    padding:16px;
+    margin-top:20px;
+    border-radius:12px;
+    background:#0759db;
+    color:white;
+    font-size:15px;
+    font-weight:bold;
+}
+
+.secondary {
+    width:100%;
+    border:1px solid #0759db;
+    padding:15px;
+    margin-top:12px;
+    border-radius:12px;
+    background:white;
+    color:#0759db;
+    font-size:14px;
+    font-weight:bold;
+}
+
+.logout {
+    width:100%;
+    border:1px solid #f0caca;
+    padding:15px;
+    border-radius:12px;
+    background:#fff5f5;
+    color:#c62828;
+    font-size:14px;
+    font-weight:bold;
+}
+
+.message {
+    display:none;
+    padding:13px;
+    border-radius:10px;
+    margin-top:15px;
+    font-size:12px;
+    line-height:1.5;
+}
+
+.message.error {
+    display:block;
+    background:#fff0f0;
+    color:#b42318;
+}
+
+.message.success {
+    display:block;
+    background:#eaf7ef;
+    color:#18743b;
+}
+
+.security-info {
+    background:#edf4ff;
+    color:#315b9e;
+    padding:14px;
+    border-radius:11px;
+    font-size:12px;
+    line-height:1.6;
+}
+
+.account-phone {
+    background:#f2f5fa;
+    padding:14px;
+    border-radius:10px;
+    font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="top">
+        <a href="profile.html" class="back">← Back to Profile</a>
+        <span class="brand">MY VTU</span>
+    </div>
+
+    <h2>Security & Password</h2>
+    <p>Protect your My VTU account.</p>
+</header>
+
+<main class="container">
+
+    <section class="card">
+        <div class="title">Account Information</div>
+
+        <p class="description">
+            Your registered phone number is connected to your account.
+        </p>
+
+        <div class="account-phone" id="phone">
+            Loading account...
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="title">Change Password</div>
+
+        <p class="description">
+            Enter your current password and choose a new password.
+        </p>
+
+        <form id="passwordForm">
+
+            <label>Current Password</label>
+            <div class="password-wrap">
+                <input type="password" id="currentPassword"
+                placeholder="Enter current password" required>
+                <button type="button" class="toggle"
+                data-target="currentPassword">Show</button>
+            </div>
+
+            <label>New Password</label>
+            <div class="password-wrap">
+                <input type="password" id="newPassword"
+                placeholder="Enter new password" minlength="8" required>
+                <button type="button" class="toggle"
+                data-target="newPassword">Show</button>
+            </div>
+
+            <label>Confirm New Password</label>
+            <div class="password-wrap">
+                <input type="password" id="confirmPassword"
+                placeholder="Confirm new password" minlength="8" required>
+                <button type="button" class="toggle"
+                data-target="confirmPassword">Show</button>
+            </div>
+
+            <button type="submit" class="primary" id="changeButton">
+                Update Password
+            </button>
+
+        </form>
+
+        <div id="passwordMessage" class="message"></div>
+    </section>
+
+    <section class="card">
+        <div class="title">Forgot Your Password?</div>
+
+        <p class="description">
+            If you cannot remember your password, use the password recovery
+            page to reset it.
+        </p>
+
+        <button class="secondary" id="resetButton">
+            Reset Password
+        </button>
+
+        <div id="resetMessage" class="message"></div>
+    </section>
+
+    <section class="card">
+        <div class="title">Sign Out</div>
+
+        <p class="description">
+            Sign out of your My VTU account on this device.
+        </p>
+
+        <button class="logout" id="logoutButton">
+            Sign Out of Account
+        </button>
+
+        <div id="logoutMessage" class="message"></div>
+    </section>
+
+    <div class="security-info">
+        🔒 Never share your password or verification code with anyone.
+        My VTU staff will never ask you to reveal your password.
+    </div>
+
+</main>
+
+<script type="module">
+
+import {
+    auth,
+    onAuthStateChanged,
+    signOut
+} from "./firebase.js";
+
+const phone = document.getElementById("phone");
+const passwordForm = document.getElementById("passwordForm");
+const changeButton = document.getElementById("changeButton");
+const passwordMessage = document.getElementById("passwordMessage");
+const resetMessage = document.getElementById("resetMessage");
+const logoutMessage = document.getElementById("logoutMessage");
+
+let currentUser = null;
+
+function showMessage(element,text,type) {
+    element.textContent = text;
+    element.className = "message " + type;
+}
+
+onAuthStateChanged(auth,user => {
+
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    currentUser = user;
+    phone.textContent = user.phoneNumber || "Phone number unavailable";
+
+});
+
+document.querySelectorAll(".toggle").forEach(button => {
+
+    button.addEventListener("click",() => {
+
+        const field = document.getElementById(button.dataset.target);
+
+        if (field.type === "password") {
+            field.type = "text";
+            button.textContent = "Hide";
+        } else {
+            field.type = "password";
+            button.textContent = "Show";
+        }
+
+    });
+
+});
+
+passwordForm.addEventListener("submit",async event => {
+
+    event.preventDefault();
+
+    const currentPassword =
+        document.getElementById("currentPassword").value;
+
+    const newPassword =
+        document.getElementById("newPassword").value;
+
+    const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+    if (!currentUser) {
+        showMessage(passwordMessage,"Please log in again.","error");
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        showMessage(passwordMessage,
+            "Your new password must contain at least 8 characters.","error");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showMessage(passwordMessage,
+            "The new passwords do not match.","error");
+        return;
+    }
+
+    if (newPassword === currentPassword) {
+        showMessage(passwordMessage,
+            "Choose a different password.","error");
+        return;
+    }
+
+    changeButton.disabled = true;
+    changeButton.textContent = "Updating...";
+
+    try {
+
+        const { signInWithCredential, PhoneAuthProvider } =
+            await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+
+        const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } =
+            await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+
+        if (!currentUser.email) {
+            throw new Error(
+                "This phone-based account needs a secure password-change method configured by the My VTU backend."
+            );
+        }
+
+        const credential = EmailAuthProvider.credential(
+            currentUser.email,
+            currentPassword
+        );
+
+        await reauthenticateWithCredential(currentUser,credential);
+        await updatePassword(currentUser,newPassword);
+
+        passwordForm.reset();
+
+        showMessage(passwordMessage,
+            "Your password has been changed successfully.","success");
+
+    } catch(error) {
+
+        console.error(error);
+
+        showMessage(passwordMessage,
+            error.code === "auth/wrong-password" ||
+            error.code === "auth/invalid-credential"
+            ? "Your current password is incorrect."
+            : error.message || "Unable to change password. Please try again.",
+            "error");
+
+    } finally {
+
+        changeButton.disabled = false;
+        changeButton.textContent = "Update Password";
+
+    }
+
+});
+
+document.getElementById("resetButton").addEventListener("click",() => {
+    window.location.href = "forgot-password.html";
+});
+
+document.getElementById("logoutButton").addEventListener("click",async () => {
+
+    try {
+        await signOut(auth);
+        window.location.href = "login.html";
+    } catch(error) {
+        showMessage(logoutMessage,
+            "Unable to sign out. Please try again.","error");
+    }
+
+});
+
+</script>
+
+</body>
+      </html>
+  
