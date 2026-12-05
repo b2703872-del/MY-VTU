@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0759db">
+<title>My VTU - Help & Support</title>
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:#f4f7fc;
+    color:#17233c;
+    min-height:100vh;
+}
+
+.header {
+    background:linear-gradient(135deg,#0759db,#073b9c);
+    color:white;
+    padding:20px;
+    border-radius:0 0 24px 24px;
+}
+
+.top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.back {
+    color:white;
+    text-decoration:none;
+    font-size:14px;
+}
+
+.brand {
+    font-size:13px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.header h2 {
+    font-size:23px;
+    margin-top:24px;
+}
+
+.header p {
+    font-size:13px;
+    color:#dce8ff;
+    margin-top:7px;
+}
+
+.container {
+    max-width:600px;
+    margin:auto;
+    padding:17px 13px;
+}
+
+.ai-card {
+    background:white;
+    border-radius:16px;
+    padding:16px;
+    display:flex;
+    gap:13px;
+    align-items:center;
+    box-shadow:0 4px 18px #173c7410;
+    margin-bottom:15px;
+}
+
+.ai-icon {
+    width:48px;
+    height:48px;
+    border-radius:14px;
+    background:#eaf2ff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+}
+
+.ai-info {
+    flex:1;
+}
+
+.ai-info strong {
+    font-size:14px;
+    color:#073b9c;
+}
+
+.ai-info p {
+    font-size:11px;
+    color:#77849a;
+    margin-top:5px;
+    line-height:1.5;
+}
+
+.online {
+    font-size:10px;
+    color:#16834a;
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+.online:before {
+    content:"";
+    display:inline-block;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#16a34a;
+    margin-right:5px;
+}
+
+.topics {
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-bottom:12px;
+    margin-bottom:5px;
+}
+
+.topic {
+    flex-shrink:0;
+    border:1px solid #dce6f5;
+    background:white;
+    color:#315b9e;
+    padding:10px 13px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:bold;
+}
+
+.chat-card {
+    background:white;
+    border-radius:17px;
+    overflow:hidden;
+    box-shadow:0 4px 18px #173c7410;
+}
+
+.chat-heading {
+    padding:15px;
+    border-bottom:1px solid #edf0f5;
+    font-size:14px;
+    font-weight:bold;
+    color:#073b9c;
+}
+
+.chat-area {
+    height:390px;
+    overflow-y:auto;
+    padding:15px;
+    background:#fbfcff;
+}
+
+.message-row {
+    display:flex;
+    margin-bottom:14px;
+}
+
+.message-row.user {
+    justify-content:flex-end;
+}
+
+.bubble {
+    max-width:85%;
+    padding:12px 14px;
+    border-radius:14px;
+    font-size:13px;
+    line-height:1.55;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap;
+}
+
+.bot .bubble {
+    background:#edf4ff;
+    color:#203d68;
+    border-bottom-left-radius:4px;
+}
+
+.user .bubble {
+    background:#0759db;
+    color:white;
+    border-bottom-right-radius:4px;
+}
+
+.message-time {
+    font-size:9px;
+    color:#8793a6;
+    margin-top:5px;
+}
+
+.bot .message-time {
+    padding-left:3px;
+}
+
+.user .message-time {
+    text-align:right;
+}
+
+.typing {
+    font-size:12px;
+    color:#77849a;
+    padding:5px 3px 12px;
+    display:none;
+}
+
+.input-area {
+    border-top:1px solid #edf0f5;
+    padding:13px;
+    background:white;
+}
+
+.input-row {
+    display:flex;
+    gap:9px;
+    align-items:center;
+}
+
+.input-row textarea {
+    flex:1;
+    min-width:0;
+    resize:none;
+    height:48px;
+    max-height:110px;
+    padding:14px;
+    border:1px solid #dfe6f0;
+    border-radius:13px;
+    outline:none;
+    font-family:Arial,sans-serif;
+    font-size:13px;
+}
+
+.input-row textarea:focus {
+    border-color:#0759db;
+}
+
+.send {
+    width:48px;
+    height:48px;
+    border:0;
+    border-radius:13px;
+    background:#0759db;
+    color:white;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.send:disabled {
+    opacity:.5;
+}
+
+.input-hint {
+    color:#98a2b3;
+    font-size:10px;
+    margin-top:9px;
+    text-align:center;
+}
+
+.escalation {
+    display:none;
+    background:#fff8e9;
+    border:1px solid #f3dfad;
+    border-radius:13px;
+    padding:14px;
+    margin-top:14px;
+}
+
+.escalation strong {
+    font-size:13px;
+    color:#875a08;
+}
+
+.escalation p {
+    font-size:11px;
+    color:#725d32;
+    line-height:1.5;
+    margin-top:7px;
+}
+
+.ticket {
+    font-size:11px;
+    font-weight:bold;
+    margin-top:9px;
+    color:#875a08;
+}
+
+.status {
+    display:none;
+    font-size:12px;
+    line-height:1.5;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:12px;
+}
+
+.status.error {
+    display:block;
+    background:#fff0f0;
+    color:#b42318;
+}
+
+.status.success {
+    display:block;
+    background:#eaf7ef;
+    color:#18743b;
+}
+
+.footer-note {
+    text-align:center;
+    color:#8995a7;
+    font-size:10px;
+    line-height:1.6;
+    padding:17px 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="top">
+        <a href="profile.html" class="back">← Back to Profile</a>
+        <span class="brand">MY VTU</span>
+    </div>
+
+    <h2>Help & Support</h2>
+    <p>Tell us what happened. We're here to help.</p>
+</header>
+
+<main class="container">
+
+    <section class="ai-card">
+        <div class="ai-icon">🤖</div>
+
+        <div class="ai-info">
+            <strong>My VTU AI Assistant</strong>
+            <p>AI handles your issue first. If needed, it can forward your case to our admin team.</p>
+        </div>
+
+        <div class="online">Support</div>
+    </section>
+
+    <div class="topics">
+        <button class="topic" data-topic="My data purchase has not arrived.">Data problem</button>
+        <button class="topic" data-topic="My airtime purchase has not arrived.">Airtime problem</button>
+        <button class="topic" data-topic="I have a problem with my electricity or cable bill payment.">Bill payment</button>
+        <button class="topic" data-topic="My wallet funding has not reflected.">Wallet funding</button>
+        <button class="topic" data-topic="I need help with my account.">Account help</button>
+    </div>
+
+    <section class="chat-card">
+
+        <div class="chat-heading">
+            Chat with My VTU Support
+        </div>
+
+        <div class="chat-area" id="chatArea" aria-live="polite">
+            <div class="message-row bot">
+                <div>
+                    <div class="bubble">
+Hello! 👋 Welcome to My VTU Support.
+
+I'm your AI assistant. Please explain the problem you're experiencing, and I'll try to help you.
+
+If I cannot resolve it, I can escalate your conversation to our admin team.
+                    </div>
+                    <div class="message-time">My VTU AI</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="typing" id="typing">
+            My VTU AI is thinking...
+        </div>
+
+        <div class="input-area">
+
+            <div class="status" id="status"></div>
+
+            <div class="input-row">
+                <textarea
+                    id="messageInput"
+                    placeholder="Type your message here..."
+                    maxlength="2000"
+                    aria-label="Your support message"
+                ></textarea>
+
+                <button class="send" id="sendButton" aria-label="Send message">
+                    ➤
+                </button>
+            </div>
+
+            <div class="input-hint">
+                Do not send your password, PIN or verification code.
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="escalation" id="escalation">
+        <strong>👨‍💼 Your issue has been forwarded to our admin team.</strong>
+        <p>
+            Your conversation has been escalated for human review.
+            Please keep your support reference for follow-up.
+        </p>
+        <div class="ticket" id="ticket"></div>
+    </section>
+
+    <div class="footer-note">
+        AI support handles your issue first. Cases that need human attention
+        are forwarded to the My VTU admin team.
+    </div>
+
+</main>
+
+<script type="module">
+
+import {
+    auth,
+    onAuthStateChanged
+} from "./firebase.js";
+
+const API_BASE = "https://my-vtu-2kyj.vercel.app";
+
+const chatArea = document.getElementById("chatArea");
+const messageInput = document.getElementById("messageInput");
+const sendButton = document.getElementById("sendButton");
+const typing = document.getElementById("typing");
+const statusBox = document.getElementById("status");
+const escalationBox = document.getElementById("escalation");
+const ticketBox = document.getElementById("ticket");
+
+let currentUser = null;
+let conversation = [];
+let sending = false;
+let escalated = false;
+
+function showStatus(text,type) {
+    statusBox.textContent = text;
+    statusBox.className = "status " + type;
+}
+
+function clearStatus() {
+    statusBox.textContent = "";
+    statusBox.className = "status";
+}
+
+function addMessage(text,type) {
+
+    const row = document.createElement("div");
+    row.className = "message-row " + type;
+
+    const wrapper = document.createElement("div");
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+
+    const time = document.createElement("div");
+    time.className = "message-time";
+    time.textContent = type === "user" ? "You" : "My VTU AI";
+
+    wrapper.appendChild(bubble);
+    wrapper.appendChild(time);
+    row.appendChild(wrapper);
+
+    chatArea.appendChild(row);
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+}
+
+function showEscalation(ticketId) {
+
+    escalated = true;
+    escalationBox.style.display = "block";
+
+    ticketBox.textContent = ticketId
+        ? "Support Reference: " + ticketId
+        : "Your support case has been submitted.";
+
+    messageInput.disabled = true;
+    sendButton.disabled = true;
+
+}
+
+onAuthStateChanged(auth,user => {
+
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    currentUser = user;
+
+});
+
+async function sendMessage() {
+
+    const message = messageInput.value.trim();
+
+    if (!message || sending || escalated) return;
+
+    if (!currentUser) {
+        showStatus("Please wait while your account loads.","error");
+        return;
+    }
+
+    if (message.length > 2000) {
+        showStatus("Your message is too long.","error");
+        return;
+    }
+
+    clearStatus();
+
+    addMessage(message,"user");
+
+    conversation.push({
+        role:"user",
+        content:message
+    });
+
+    messageInput.value = "";
+    messageInput.style.height = "48px";
+
+    sending = true;
+    sendButton.disabled = true;
+    typing.style.display = "block";
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    try {
+
+        const token = await currentUser.getIdToken();
+
+        const response = await fetch(API_BASE + "/api/support/chat",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + token
+            },
+            body:JSON.stringify({
+                message:message,
+                conversation:conversation.slice(-12)
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+            throw new Error(
+                result.message || "Support service is temporarily unavailable."
+            );
+        }
+
+        const reply = result.reply || result.message;
+
+        if (reply) {
+            addMessage(reply,"bot");
+
+            conversation.push({
+                role:"assistant",
+                content:reply
+            });
+        }
+
+        if (result.escalated === true) {
+            showEscalation(result.ticketId);
+        }
+
+        if (!reply && result.escalated !== true) {
+            addMessage(
+                "I couldn't complete that response. Please try explaining the problem another way.",
+                "bot"
+            );
+        }
+
+    } catch(error) {
+
+        console.error("Support error:",error);
+
+        showStatus(
+            "AI support is not connected yet. Your message has not been submitted. Please try again later.",
+            "error"
+        );
+
+        // Remove the unsent message from local conversation history.
+        conversation.pop();
+
+    } finally {
+
+        sending = false;
+        typing.style.display = "none";
+
+        if (!escalated) {
+            sendButton.disabled = false;
+        }
+
+        messageInput.focus();
+
+    }
+
+}
+
+sendButton.addEventListener("click",sendMessage);
+
+messageInput.addEventListener("keydown",event => {
+
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+
+});
+
+messageInput.addEventListener("input",() => {
+
+    messageInput.style.height = "48px";
+
+    messageInput.style.height =
+        Math.min(messageInput.scrollHeight,110) + "px";
+
+});
+
+document.querySelectorAll("[data-topic]").forEach(button => {
+
+    button.addEventListener("click",() => {
+
+        if (escalated || sending) return;
+
+        messageInput.value = button.dataset.topic;
+        messageInput.focus();
+
+    });
+
+});
+
+</script>
+
+</body>
+  </html>
+  
