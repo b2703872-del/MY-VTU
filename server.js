@@ -314,7 +314,6 @@ app.post("/api/auth/register", async (req, res) => {
       });
     }
 
-    // Check existing Firestore accounts
     const existing = await users()
       .where("phoneNumber", "==", phoneNumber)
       .limit(1)
@@ -327,7 +326,6 @@ app.post("/api/auth/register", async (req, res) => {
       });
     }
 
-    // Check Firebase Authentication for existing number
     try {
       await auth().getUserByPhoneNumber(phoneNumber);
 
@@ -342,7 +340,6 @@ app.post("/api/auth/register", async (req, res) => {
       }
     }
 
-    // Create Firebase Authentication user
     const firebaseUser = await auth().createUser({
       phoneNumber,
       displayName: cleanName,
@@ -351,10 +348,8 @@ app.post("/api/auth/register", async (req, res) => {
 
     createdUid = firebaseUser.uid;
 
-    // Hash password before saving
     const passwordHash = await bcrypt.hash(password, 12);
 
-    // Create Firestore customer account
     await users().doc(createdUid).set({
       uid: createdUid,
       fullName: cleanName,
@@ -369,7 +364,6 @@ app.post("/api/auth/register", async (req, res) => {
       createdAt: admin.firestore.FieldValue.serverTimestamp()
     });
 
-    // Create login session
     const customToken = await auth().createCustomToken(createdUid);
 
     res.status(201).json({
@@ -381,7 +375,6 @@ app.post("/api/auth/register", async (req, res) => {
   } catch (error) {
     console.error("Registration error:", error.message);
 
-    // Roll back Firebase account if Firestore creation failed
     if (createdUid) {
       try {
         await auth().deleteUser(createdUid);
@@ -485,6 +478,101 @@ app.post("/api/auth/login", async (req, res) => {
 });
 
 // =====================================
+// RESET PASSWORD
+// Requires verified Firebase phone login
+// =====================================
+
+app.post("/api/auth/reset-password", requireAuth, async (req, res) => {
+  try {
+    const { newPassword } = req.body;
+
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < 6 ||
+      newPassword.length > 128
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must contain at least 6 characters"
+      });
+    }
+
+    // Only accept a Firebase phone-verified session.
+    const provider = req.user.firebase &&
+      req.user.firebase.sign_in_provider;
+
+    if (provider !== "phone") {
+      return res.status(403).json({
+        success: false,
+        message: "Please verify your phone number first"
+      });
+    }
+
+    const verifiedPhone = normalizePhone(
+      req.user.phone_number
+    );
+
+    if (!verifiedPhone) {
+      return res.status(403).json({
+        success: false,
+        message: "Verified phone number is missing"
+      });
+    }
+
+    const userRef = users().doc(req.user.uid);
+    const userSnapshot = await userRef.get();
+
+    if (!userSnapshot.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "My VTU account was not found"
+      });
+    }
+
+    const user = userSnapshot.data();
+
+    // Make sure the verified number belongs to this account.
+    if (user.phoneNumber !== verifiedPhone) {
+      return res.status(403).json({
+        success: false,
+        message: "Verified phone does not match this account"
+      });
+    }
+
+    if (user.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "This account is unavailable"
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+
+    await userRef.update({
+      passwordHash,
+      passwordUpdatedAt:
+        admin.firestore.FieldValue.serverTimestamp()
+    });
+
+    // Revoke existing Firebase refresh sessions.
+    await auth().revokeRefreshTokens(req.user.uid);
+
+    res.json({
+      success: true,
+      message: "Password reset successfully. Please log in again."
+    });
+
+  } catch (error) {
+    console.error("Password reset error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Password reset failed. Please try again."
+    });
+  }
+});
+
+// =====================================
 // VERIFY PURCHASE PIN
 // =====================================
 
@@ -567,4 +655,4 @@ app.post("/api/pin/change", requireAuth, async (req, res) => {
 // =====================================
 
 module.exports = app;
-  
+                      
