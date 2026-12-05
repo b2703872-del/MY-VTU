@@ -1,0 +1,644 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My VTU - Bills Payment</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5fc;
+    color: #202b3c;
+}
+
+header {
+    background: linear-gradient(135deg, #0759db, #073b9c);
+    color: white;
+    padding: 22px 20px;
+}
+
+header h2 {
+    margin: 14px 0 5px;
+    font-size: 23px;
+}
+
+header p {
+    color: #dce9ff;
+    font-size: 14px;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px #0b367510;
+    margin-bottom: 18px;
+}
+
+h3 {
+    color: #073b9c;
+    margin-bottom: 18px;
+    font-size: 18px;
+}
+
+.services {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.service {
+    background: #f0f5ff;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 13px 3px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: #34445d;
+}
+
+.service span {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.service.active {
+    border-color: #0759db;
+    background: #e1ecff;
+    color: #0759db;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 16px 0 7px;
+    font-size: 14px;
+    color: #27364d;
+}
+
+select, input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d9e1ee;
+    border-radius: 9px;
+    font-size: 15px;
+    background: white;
+    outline-color: #0759db;
+    color: #202b3c;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: #0759db;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+button:active {
+    background: #073b9c;
+}
+
+.price {
+    background: #edf4ff;
+    color: #073b9c;
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: bold;
+}
+
+.note {
+    font-size: 12px;
+    color: #718096;
+    margin-top: 13px;
+    line-height: 1.6;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #b42318;
+}
+
+.message.success {
+    display: block;
+    background: #eaf7ef;
+    color: #18743b;
+}
+
+.hidden {
+    display: none;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8994a5;
+    font-size: 12px;
+}
+
+@media(max-width: 380px) {
+    .services {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="dashboard.html" class="back">← Back to Dashboard</a>
+    <h2>My VTU</h2>
+    <p>Bills Payment</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+    <h3>Select Service</h3>
+
+    <div class="services">
+        <div class="service active" onclick="changeService('electricity',this)">
+            <span>⚡</span>Electricity
+        </div>
+
+        <div class="service" onclick="changeService('dstv',this)">
+            <span>📺</span>DStv
+        </div>
+
+        <div class="service" onclick="changeService('gotv',this)">
+            <span>📡</span>GOtv
+        </div>
+
+        <div class="service" onclick="changeService('startimes',this)">
+            <span>📺</span>StarTimes
+        </div>
+    </div>
+
+    <h3 id="serviceTitle">Electricity Payment</h3>
+
+    <div id="electricityForm">
+
+        <label>Select Electricity Provider</label>
+        <select id="disco">
+            <option value="">Select Disco</option>
+            <option value="EKEDC">EKEDC - Eko Electric</option>
+            <option value="IKEDC">IKEDC - Ikeja Electric</option>
+            <option value="AEDC">AEDC - Abuja Electric</option>
+            <option value="KEDC">KEDC - Kano Electric</option>
+            <option value="PHEDC">PHEDC - Port Harcourt Electric</option>
+            <option value="JEDC">JEDC - Jos Electric</option>
+            <option value="IBEDC">IBEDC - Ibadan Electric</option>
+            <option value="KAEDC">KAEDC - Kaduna Electric</option>
+            <option value="EEDC">EEDC - Enugu Electric</option>
+            <option value="BEDC">BEDC - Benin Electric</option>
+            <option value="YEDC">YEDC - Yola Electric</option>
+        </select>
+
+        <label>Meter Type</label>
+        <select id="meterType">
+            <option value="">Select Meter Type</option>
+            <option value="prepaid">Prepaid</option>
+            <option value="postpaid">Postpaid</option>
+        </select>
+
+        <label>Meter Number</label>
+        <input id="meterNumber" type="text"
+        placeholder="Enter meter number"
+        inputmode="numeric">
+
+        <label>Amount (₦)</label>
+        <input id="electricAmount" type="number"
+        placeholder="Enter amount"
+        min="1">
+    </div>
+
+    <div id="tvForm" class="hidden">
+
+        <label id="packageLabel">Select Package</label>
+
+        <select id="package">
+            <option value="">Select Package</option>
+        </select>
+
+        <label id="smartcardLabel">Smartcard / IUC Number</label>
+
+        <input id="smartcard" type="text"
+        placeholder="Enter Smartcard or IUC number"
+        inputmode="numeric">
+    </div>
+
+    <div class="price">
+        <span>Amount to Pay</span>
+        <span id="displayPrice">₦0.00</span>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <button id="continueButton" onclick="purchaseBill()" disabled>
+        Continue
+    </button>
+
+    <p class="note">
+        Your payment will be securely processed through My VTU.
+        Customer details and payment will be verified by the server
+        before any wallet deduction or service delivery.
+    </p>
+
+</div>
+</div>
+
+<footer>
+    © 2026 My VTU. All Rights Reserved.
+</footer>
+
+<script type="module">
+
+import { auth, onAuthStateChanged } from "./firebase.js";
+
+const API_BASE = "https://my-vtu-2kyj.vercel.app";
+
+let currentService = "electricity";
+let currentUser = null;
+let authReady = false;
+
+// DSTV PLANS
+const dstv = [
+["DStv Padi",4400],
+["DStv Yanga",6000],
+["DStv Confam",11000],
+["DStv Compact",19000],
+["DStv Compact Plus",30000],
+["DStv Premium",44500],
+["DStv Premium-French",69000],
+["DStv Premium-Asia",50500],
+["DStv Great Wall Standalone Bouquet",3800],
+["DStv French 11",10800],
+["DStv Indian",14900],
+["DStv Padi + ExtraView",10400],
+["DStv Yanga + ExtraView",12000],
+["DStv Confam + ExtraView",17000],
+["DStv Compact + Extra View",25000],
+["DStv Premium + Extra View",50500],
+["DStv Compact Plus + Extra View",36000],
+["DStv Compact + French Touch",26000],
+["DStv Compact + French Plus",43500],
+["DStv Compact Plus + French Touch",37000],
+["DStv Compact Plus + French Plus",54500],
+["DStv Compact + French Touch + ExtraView",32000],
+["DStv Compact Plus + FrenchPlus + Extra View",60500],
+["DStv Premium + French + Extra View",75000],
+["DStv French Plus Add-on",24500],
+["DStv French Touch Add-on",7000],
+["DStv India Add-on",14900],
+["DStv Padi + Showmax",8900],
+["DStv Yanga + Showmax",8250],
+["Dstv Confam + Showmax",13250],
+["DStv Compact + Showmax",21250],
+["DStv Compact Plus + Showmax",32250],
+["DStv Premium + Showmax",44500],
+["DStv Great Wall Standalone Bouquet + Showmax",8300],
+["DStv Asia + Showmax",19400],
+["DStv Premium + French + Showmax",69000],
+["DStv Premium W/Afr + Showmax",50500],
+["DStv Movie Bundle Add-on",3500],
+["DStv Compact Plus Movie Bundle Add-on E36",3500],
+["DStv Showmax Premier League Add-on",3600]
+];
+
+// GOTV PLANS
+const gotv = [
+["GOtv Easy",4000],
+["GOtv Starter",6000],
+["GOtv Select",11000],
+["GOtv Sports",21000]
+];
+
+// STARTIMES PLANS
+const startimes = [
+["Nova (Dish) 1 Month",2100],
+["Nova (Antenna) 1 Month",2100],
+["Basic (Antenna) 1 Month",4000],
+["Basic (Dish) 1 Month",5100],
+["Classic (Antenna) 1 Month",6000],
+["Classic (Dish) 1 Month",7400],
+["Super (Dish) 1 Month",9800],
+["Super (Antenna) 1 Month",9500],
+["Chinese (Dish) 1 Month",21000],
+["Global (Dish) 1 Month",21000],
+["Nova (Antenna) 1 Week",700],
+["Nova (Dish) 1 Week",700],
+["Basic (Antenna) 1 Week",1400],
+["Basic (Dish) 1 Week",1700],
+["Classic (Antenna) 1 Week",2000],
+["Classic (Dish) 1 Week - Option 1",2300],
+["Classic (Dish) 1 Week - Option 2",2500],
+["Super (Dish) 1 Week",3300],
+["Super (Antenna) 1 Week",3200],
+["Global (Dish) 1 Week",7000],
+["Startimes SHS Weekly - Option 1",2800],
+["Startimes SHS Weekly - Option 2",4620],
+["Startimes SHS Weekly - Option 3",4900],
+["Startimes SHS Weekly - Option 4",9100],
+["Startimes SHS Monthly - Option 1",12000],
+["Startimes SHS Monthly - Option 2",19800],
+["Startimes SHS Monthly - Option 3",21000],
+["Startimes SHS Monthly - Option 4",39000]
+];
+
+function formatNaira(amount) {
+    return "₦" + Number(amount).toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function showMessage(message, type = "error") {
+    const box = document.getElementById("message");
+    box.textContent = message;
+    box.className = "message " + type;
+}
+
+function clearMessage() {
+    const box = document.getElementById("message");
+    box.textContent = "";
+    box.className = "message";
+}
+
+function updatePrice(amount) {
+    document.getElementById("displayPrice").textContent =
+        amount > 0 ? formatNaira(amount) : "₦0.00";
+}
+
+// LOAD PACKAGES
+function loadPackages(service) {
+    let plans = [];
+
+    if (service === "dstv") plans = dstv;
+    if (service === "gotv") plans = gotv;
+    if (service === "startimes") plans = startimes;
+
+    const packageSelect = document.getElementById("package");
+
+    packageSelect.innerHTML =
+        '<option value="">Select Package</option>';
+
+    plans.forEach((plan, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent =
+            plan[0] + " - " + formatNaira(plan[1]);
+        packageSelect.appendChild(option);
+    });
+
+    const labels = {
+        dstv: "DStv Smartcard Number",
+        gotv: "GOtv IUC Number",
+        startimes: "StarTimes Smartcard Number"
+    };
+
+    document.getElementById("smartcardLabel").textContent =
+        labels[service];
+
+    document.getElementById("smartcard").value = "";
+    packageSelect.value = "";
+}
+
+// CHANGE SERVICE
+window.changeService = function(service, element) {
+    currentService = service;
+    clearMessage();
+
+    document.querySelectorAll(".service").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    element.classList.add("active");
+
+    document.getElementById("electricityForm")
+        .classList.add("hidden");
+
+    document.getElementById("tvForm")
+        .classList.add("hidden");
+
+    const titles = {
+        electricity: "Electricity Payment",
+        dstv: "DStv Subscription",
+        gotv: "GOtv Subscription",
+        startimes: "StarTimes Subscription"
+    };
+
+    document.getElementById("serviceTitle").textContent =
+        titles[service];
+
+    if (service === "electricity") {
+        document.getElementById("electricityForm")
+            .classList.remove("hidden");
+        updatePrice(Number(
+            document.getElementById("electricAmount").value
+        ));
+    } else {
+        document.getElementById("tvForm")
+            .classList.remove("hidden");
+        loadPackages(service);
+        updatePrice(0);
+    }
+};
+
+// PACKAGE PRICE
+document.getElementById("package").addEventListener("change", function() {
+    let plans = currentService === "dstv" ? dstv :
+                currentService === "gotv" ? gotv : startimes;
+
+    if (this.value === "") {
+        updatePrice(0);
+        return;
+    }
+
+    const selected = plans[Number(this.value)];
+
+    if (selected) updatePrice(selected[1]);
+});
+
+// ELECTRICITY PRICE
+document.getElementById("electricAmount")
+.addEventListener("input", function() {
+    if (currentService !== "electricity") return;
+    updatePrice(Number(this.value));
+});
+
+// AUTHENTICATION
+onAuthStateChanged(auth, user => {
+    authReady = true;
+    currentUser = user;
+
+    const button = document.getElementById("continueButton");
+
+    if (!user) {
+        button.disabled = true;
+        showMessage("Please log in to continue with bills payment.");
+        return;
+    }
+
+    button.disabled = false;
+    clearMessage();
+});
+
+// PURCHASE
+window.purchaseBill = async function() {
+    clearMessage();
+
+    if (!authReady) {
+        showMessage("Please wait while your account is being checked.");
+        return;
+    }
+
+    if (!currentUser) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const button = document.getElementById("continueButton");
+    button.disabled = true;
+    button.textContent = "Please wait...";
+
+    try {
+        let requestData = {
+            service: currentService,
+            requestId: crypto.randomUUID()
+        };
+
+        if (currentService === "electricity") {
+            const disco = document.getElementById("disco").value;
+            const meterType = document.getElementById("meterType").value;
+            const meterNumber = document.getElementById("meterNumber").value.trim();
+            const amount = Number(document.getElementById("electricAmount").value);
+
+            if (!disco || !meterType || !meterNumber || !Number.isFinite(amount) || amount <= 0) {
+                showMessage("Please complete all electricity details with a valid amount.");
+                return;
+            }
+
+            if (!/^\d+$/.test(meterNumber)) {
+                showMessage("Please enter a valid numeric meter number.");
+                return;
+            }
+
+            requestData.disco = disco;
+            requestData.meterType = meterType;
+            requestData.meterNumber = meterNumber;
+            requestData.amount = amount;
+
+        } else {
+            const packageIndex = document.getElementById("package").value;
+            const customerNumber = document.getElementById("smartcard").value.trim();
+
+            if (packageIndex === "" || !customerNumber) {
+                showMessage("Please select a package and enter your customer number.");
+                return;
+            }
+
+            let plans = currentService === "dstv" ? dstv :
+                        currentService === "gotv" ? gotv : startimes;
+
+            const selected = plans[Number(packageIndex)];
+
+            if (!selected) {
+                showMessage("Please select a valid package.");
+                return;
+            }
+
+            if (!/^\d+$/.test(customerNumber)) {
+                showMessage("Please enter a valid numeric customer number.");
+                return;
+            }
+
+            requestData.packageName = selected[0];
+            requestData.customerNumber = customerNumber;
+        }
+
+        const token = await currentUser.getIdToken();
+
+        const response = await fetch(API_BASE + "/api/bills/purchase", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify(requestData)
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || result.success !== true) {
+            throw new Error(
+                result.message ||
+                "Bills payment is not available yet. Please try again later."
+            );
+        }
+
+        showMessage(
+            result.message || "Your bill payment request was received.",
+            "success"
+        );
+
+    } catch (error) {
+        showMessage(error.message || "Unable to process your request.");
+    } finally {
+        button.disabled = !currentUser;
+        button.textContent = "Continue";
+    }
+};
+
+</script>
+
+</body>
+</html>
