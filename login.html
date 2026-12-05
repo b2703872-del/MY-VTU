@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - My VTU</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(145deg, #0755c9, #0a84ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    padding: 32px 25px;
+    border-radius: 22px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.18);
+}
+
+.logo {
+    width: 62px;
+    height: 62px;
+    background: linear-gradient(135deg, #0755c9, #0a84ff);
+    color: white;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+h1 {
+    text-align: center;
+    color: #14213d;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #7b8496;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+label {
+    display: block;
+    color: #26344d;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.input-group {
+    margin-bottom: 19px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #dce2ec;
+    border-radius: 11px;
+    outline: none;
+    font-size: 15px;
+    background: #fbfcff;
+}
+
+input:focus {
+    border-color: #0875ed;
+    box-shadow: 0 0 0 3px rgba(8,117,237,0.10);
+}
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 65px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #0759db;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.forgot {
+    text-align: right;
+    margin-top: -7px;
+    margin-bottom: 22px;
+}
+
+.forgot a, .register a {
+    color: #0759db;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #0755c9, #0a84ff);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 17px;
+    line-height: 1.5;
+}
+
+.message.error {
+    display: block;
+    color: #b42318;
+    background: #fff0ee;
+}
+
+.message.success {
+    display: block;
+    color: #087443;
+    background: #eafaf1;
+}
+
+.register {
+    text-align: center;
+    margin-top: 24px;
+    color: #7b8496;
+    font-size: 14px;
+}
+
+.footer {
+    text-align: center;
+    color: #a0a8b6;
+    font-size: 12px;
+    margin-top: 28px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">M</div>
+
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Login to your My VTU account</p>
+
+    <div id="message" class="message"></div>
+
+    <form id="loginForm">
+
+        <div class="input-group">
+            <label for="phone">Phone Number</label>
+            <input
+                type="tel"
+                id="phone"
+                placeholder="08012345678"
+                autocomplete="tel"
+                required
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password</label>
+
+            <div class="password-box">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    id="togglePassword"
+                >Show</button>
+            </div>
+        </div>
+
+        <div class="forgot">
+            <a href="forgot-password.html">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="login-btn" id="loginBtn">
+            Login
+        </button>
+
+    </form>
+
+    <p class="register">
+        Don't have an account?
+        <a href="register.html">Create Account</a>
+    </p>
+
+    <p class="footer">© 2026 My VTU. All rights reserved.</p>
+
+</div>
+
+<script type="module">
+
+import {
+    auth,
+    signInWithCustomToken
+} from "./firebase.js";
+
+const API_URL = "https://my-vtu-2kyj.vercel.app";
+
+const form = document.getElementById("loginForm");
+const loginBtn = document.getElementById("loginBtn");
+const message = document.getElementById("message");
+const passwordInput = document.getElementById("password");
+
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "message " + type;
+}
+
+document.getElementById("togglePassword").addEventListener("click", function() {
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        this.textContent = "Hide";
+    } else {
+        passwordInput.type = "password";
+        this.textContent = "Show";
+    }
+});
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const phone = document.getElementById("phone").value.trim();
+    const password = passwordInput.value;
+
+    if (!phone || !password) {
+        showMessage("Please enter your phone number and password.", "error");
+        return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Logging in...";
+
+    try {
+        const response = await fetch(`${API_URL}/api/auth/login`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                phone: phone,
+                password: password
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.customToken) {
+            throw new Error(result.message || "Login failed. Check your details.");
+        }
+
+        await signInWithCustomToken(auth, result.customToken);
+
+        showMessage("Login successful. Opening your dashboard...", "success");
+
+        window.location.href = "dashboard.html";
+
+    } catch (error) {
+        showMessage(
+            error.message || "Unable to login. Please try again.",
+            "error"
+        );
+
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login";
+    }
+});
+
+</script>
+
+</body>
+  </html>
+  
