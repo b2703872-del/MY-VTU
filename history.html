@@ -1,0 +1,804 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0759db">
+<title>My VTU - Transaction History</title>
+
+<style>
+:root {
+    --blue: #0759db;
+    --dark-blue: #073b9c;
+    --light-blue: #edf4ff;
+    --background: #f4f7fc;
+    --text: #17233c;
+    --muted: #77849a;
+    --border: #e2e9f3;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    padding-bottom: 85px;
+}
+
+.header {
+    background: linear-gradient(135deg, #0759db, #073b9c);
+    color: white;
+    padding: 22px 20px 28px;
+    border-radius: 0 0 25px 25px;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.brand {
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.header h2 {
+    font-size: 24px;
+    margin-top: 25px;
+}
+
+.header p {
+    color: #dce8ff;
+    font-size: 13px;
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    padding: 20px 15px;
+}
+
+.summary-card {
+    background: white;
+    padding: 19px;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px #173c7410;
+    margin-bottom: 18px;
+}
+
+.summary-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.summary-number {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--dark-blue);
+    margin-top: 7px;
+}
+
+.summary-note {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.section-title {
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--dark-blue);
+    margin-bottom: 15px;
+}
+
+.search-box {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 14px 15px 14px 42px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: white;
+    font-size: 14px;
+    outline: none;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 13px;
+    color: var(--muted);
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    margin-bottom: 8px;
+}
+
+.filter {
+    border: 1px solid var(--border);
+    background: white;
+    color: #66758b;
+    border-radius: 20px;
+    padding: 10px 16px;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.filter.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: white;
+}
+
+.transaction-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.transaction {
+    background: white;
+    border-radius: 15px;
+    padding: 16px;
+    box-shadow: 0 3px 14px #173c7408;
+}
+
+.transaction-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.transaction-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: var(--light-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.transaction-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.transaction-name {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.transaction-date {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.transaction-right {
+    text-align: right;
+}
+
+.transaction-amount {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--dark-blue);
+}
+
+.status {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.status.success {
+    background: #eaf7ef;
+    color: #18743b;
+}
+
+.status.pending {
+    background: #fff5df;
+    color: #946200;
+}
+
+.status.failed {
+    background: #fff0f0;
+    color: #b42318;
+}
+
+.transaction-details {
+    border-top: 1px solid var(--border);
+    margin-top: 13px;
+    padding-top: 12px;
+    display: none;
+}
+
+.transaction.open .transaction-details {
+    display: block;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 9px 0;
+    font-size: 12px;
+}
+
+.detail-label {
+    color: var(--muted);
+}
+
+.detail-value {
+    color: var(--text);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.view-details {
+    display: block;
+    margin-top: 13px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+}
+
+.empty-state {
+    background: white;
+    padding: 35px 20px;
+    border-radius: 15px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.empty-icon {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.loading {
+    text-align: center;
+    padding: 30px 15px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.refresh-button {
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--blue);
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0 12px;
+}
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0;
+    box-shadow: 0 -3px 15px #00000010;
+    z-index: 10;
+}
+
+.nav-item {
+    text-decoration: none;
+    color: #8993a3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.nav-item span:first-child {
+    font-size: 22px;
+}
+
+.nav-item.active {
+    color: var(--blue);
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-top">
+        <a href="dashboard.html" class="back">← Back to Home</a>
+        <span class="brand">MY VTU</span>
+    </div>
+
+    <h2>Transaction History</h2>
+    <p>View and track your wallet activities and service purchases.</p>
+</header>
+
+<main class="container">
+
+    <section class="summary-card">
+        <div class="summary-label">Total Transactions Found</div>
+        <div class="summary-number" id="totalTransactions">0</div>
+        <div class="summary-note">Based on your available transaction records</div>
+    </section>
+
+    <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+            type="search"
+            id="searchInput"
+            placeholder="Search by service or reference..."
+        >
+    </div>
+
+    <div class="filters">
+        <button class="filter active" data-status="all">All</button>
+        <button class="filter" data-status="success">Successful</button>
+        <button class="filter" data-status="pending">Pending</button>
+        <button class="filter" data-status="failed">Failed</button>
+    </div>
+
+    <div class="list-heading">
+        <div class="section-title" style="margin:0;">Your Transactions</div>
+        <button class="refresh-button" id="refreshButton">↻ Refresh</button>
+    </div>
+
+    <div id="transactionList" class="transaction-list">
+        <div class="loading">Loading your transactions...</div>
+    </div>
+
+</main>
+
+<nav class="bottom-nav">
+
+    <a href="dashboard.html" class="nav-item">
+        <span>⌂</span>
+        <span>Home</span>
+    </a>
+
+    <a href="history.html" class="nav-item active">
+        <span>▤</span>
+        <span>History</span>
+    </a>
+
+    <a href="profile.html" class="nav-item">
+        <span>♙</span>
+        <span>Profile</span>
+    </a>
+
+</nav>
+
+<script type="module">
+
+import { auth, db, onAuthStateChanged } from "./firebase.js";
+
+import {
+    collection,
+    query,
+    where,
+    getDocs,
+    limit
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const list = document.getElementById("transactionList");
+const totalDisplay = document.getElementById("totalTransactions");
+const searchInput = document.getElementById("searchInput");
+const refreshButton = document.getElementById("refreshButton");
+const filterButtons = document.querySelectorAll(".filter");
+
+let currentUser = null;
+let allTransactions = [];
+let activeFilter = "all";
+
+function formatMoney(value) {
+    const amount = Number(value);
+
+    if (!Number.isFinite(amount)) return "₦0.00";
+
+    return "₦" + amount.toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function getAmount(data) {
+    return data.amount ??
+        data.price ??
+        data.value ??
+        data.total ??
+        0;
+}
+
+function getStatus(data) {
+    const raw = String(
+        data.status ?? data.paymentStatus ?? "pending"
+    ).toLowerCase();
+
+    if (
+        ["success", "successful", "completed", "delivered"].includes(raw)
+    ) return "success";
+
+    if (
+        ["failed", "failure", "declined", "reversed"].includes(raw)
+    ) return "failed";
+
+    return "pending";
+}
+
+function getDate(data) {
+    const value =
+        data.createdAt ??
+        data.timestamp ??
+        data.date ??
+        data.created_at;
+
+    if (!value) return null;
+
+    if (value.toDate && typeof value.toDate === "function") {
+        return value.toDate();
+    }
+
+    if (typeof value === "number") {
+        return new Date(value < 1000000000000 ? value * 1000 : value);
+    }
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatDate(date) {
+    if (!date) return "Date unavailable";
+
+    return date.toLocaleString("en-NG", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function getServiceName(data) {
+    return String(
+        data.service ??
+        data.type ??
+        data.product ??
+        data.description ??
+        "Transaction"
+    );
+}
+
+function getReference(data) {
+    return String(
+        data.reference ??
+        data.transactionReference ??
+        data.requestId ??
+        data.transactionId ??
+        "Not available"
+    );
+}
+
+function getIcon(service) {
+    const name = service.toLowerCase();
+
+    if (name.includes("airtime")) return "📞";
+    if (name.includes("data")) return "📶";
+    if (name.includes("electric")) return "⚡";
+    if (name.includes("dstv") || name.includes("gotv") || name.includes("star")) return "📺";
+    if (name.includes("fund") || name.includes("deposit")) return "💳";
+    if (name.includes("wallet")) return "👛";
+
+    return "💳";
+}
+
+function createDetail(label, value) {
+    const row = document.createElement("div");
+    row.className = "detail-row";
+
+    const left = document.createElement("span");
+    left.className = "detail-label";
+    left.textContent = label;
+
+    const right = document.createElement("span");
+    right.className = "detail-value";
+    right.textContent = value;
+
+    row.append(left, right);
+
+    return row;
+}
+
+function renderTransactions() {
+
+    const search = searchInput.value.trim().toLowerCase();
+
+    const filtered = allTransactions.filter(item => {
+
+        const data = item.data;
+        const status = getStatus(data);
+
+        const matchesStatus =
+            activeFilter === "all" || status === activeFilter;
+
+        const searchable = [
+            getServiceName(data),
+            getReference(data),
+            data.description ?? "",
+            data.phoneNumber ?? "",
+            data.customerNumber ?? ""
+        ].join(" ").toLowerCase();
+
+        return matchesStatus && searchable.includes(search);
+    });
+
+    totalDisplay.textContent = filtered.length;
+
+    list.innerHTML = "";
+
+    if (filtered.length === 0) {
+
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+
+        const icon = document.createElement("div");
+        icon.className = "empty-icon";
+        icon.textContent = "📄";
+
+        const title = document.createElement("strong");
+        title.textContent = "No transactions found";
+
+        const description = document.createElement("p");
+        description.textContent =
+            "Your matching transaction records will appear here when available.";
+
+        empty.append(icon, title, description);
+        list.appendChild(empty);
+
+        return;
+    }
+
+    filtered.forEach(item => {
+
+        const data = item.data;
+        const status = getStatus(data);
+        const service = getServiceName(data);
+        const date = getDate(data);
+        const reference = getReference(data);
+
+        const card = document.createElement("article");
+        card.className = "transaction";
+
+        const top = document.createElement("div");
+        top.className = "transaction-top";
+
+        const icon = document.createElement("div");
+        icon.className = "transaction-icon";
+        icon.textContent = getIcon(service);
+
+        const info = document.createElement("div");
+        info.className = "transaction-info";
+
+        const name = document.createElement("div");
+        name.className = "transaction-name";
+        name.textContent = service;
+
+        const dateText = document.createElement("div");
+        dateText.className = "transaction-date";
+        dateText.textContent = formatDate(date);
+
+        info.append(name, dateText);
+
+        const right = document.createElement("div");
+        right.className = "transaction-right";
+
+        const amount = document.createElement("div");
+        amount.className = "transaction-amount";
+        amount.textContent = formatMoney(getAmount(data));
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "status " + status;
+        statusBadge.textContent = status;
+
+        right.append(amount, statusBadge);
+        top.append(icon, info, right);
+
+        const details = document.createElement("div");
+        details.className = "transaction-details";
+
+        details.append(
+            createDetail("Reference", reference),
+            createDetail("Service", service),
+            createDetail("Status", status),
+            createDetail("Amount", formatMoney(getAmount(data)))
+        );
+
+        if (data.phoneNumber) {
+            details.append(
+                createDetail("Phone Number", String(data.phoneNumber))
+            );
+        }
+
+        if (data.customerNumber) {
+            details.append(
+                createDetail("Customer Number", String(data.customerNumber))
+            );
+        }
+
+        const toggle = document.createElement("div");
+        toggle.className = "view-details";
+        toggle.textContent = "View transaction details";
+
+        toggle.addEventListener("click", () => {
+            const isOpen = card.classList.toggle("open");
+
+            toggle.textContent = isOpen
+                ? "Hide transaction details"
+                : "View transaction details";
+        });
+
+        card.append(top, details, toggle);
+        list.appendChild(card);
+
+    });
+}
+
+async function loadTransactions() {
+
+    if (!currentUser) return;
+
+    list.innerHTML =
+        '<div class="loading">Loading your transactions...</div>';
+
+    refreshButton.disabled = true;
+
+    try {
+
+        const transactionsRef = collection(db, "transactions");
+
+        // Only request records belonging to this signed-in customer.
+        const transactionsQuery = query(
+            transactionsRef,
+            where("userId", "==", currentUser.uid),
+            limit(100)
+        );
+
+        const snapshot = await getDocs(transactionsQuery);
+
+        allTransactions = snapshot.docs.map(document => ({
+            id: document.id,
+            data: document.data()
+        }));
+
+        allTransactions.sort((a, b) => {
+            const dateA = getDate(a.data);
+            const dateB = getDate(b.data);
+
+            return (dateB?.getTime() || 0) -
+                   (dateA?.getTime() || 0);
+        });
+
+        renderTransactions();
+
+    } catch (error) {
+
+        console.error("Transaction loading error:", error);
+
+        list.innerHTML = "";
+
+        const errorBox = document.createElement("div");
+        errorBox.className = "empty-state";
+        errorBox.textContent =
+            "We couldn't load your transactions. Please check your connection or try again later.";
+
+        list.appendChild(errorBox);
+
+    } finally {
+
+        refreshButton.disabled = false;
+
+    }
+}
+
+// STATUS FILTERS
+
+filterButtons.forEach(filterButton => {
+
+    filterButton.addEventListener("click", () => {
+
+        activeFilter = filterButton.dataset.status;
+
+        filterButtons.forEach(button => {
+            button.classList.toggle(
+                "active",
+                button === filterButton
+            );
+        });
+
+        renderTransactions();
+
+    });
+
+});
+
+// SEARCH
+
+searchInput.addEventListener("input", renderTransactions);
+
+// REFRESH
+
+refreshButton.addEventListener("click", loadTransactions);
+
+// AUTHENTICATION
+
+onAuthStateChanged(auth, user => {
+
+    currentUser = user;
+
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    loadTransactions();
+
+});
+
+</script>
+
+</body>
+  </html>
+  
