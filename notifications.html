@@ -1,0 +1,477 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0759db">
+<title>My VTU - Notifications</title>
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:#f4f7fc;
+    color:#17233c;
+}
+
+.header {
+    background:linear-gradient(135deg,#0759db,#073b9c);
+    color:white;
+    padding:22px 20px 30px;
+    border-radius:0 0 25px 25px;
+}
+
+.top {
+    display:flex;
+    justify-content:space-between;
+}
+
+.back {
+    color:white;
+    text-decoration:none;
+    font-size:14px;
+}
+
+.brand {
+    font-size:13px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.header h2 {
+    font-size:23px;
+    margin-top:27px;
+}
+
+.header p {
+    color:#dce8ff;
+    font-size:13px;
+    margin-top:8px;
+}
+
+.container {
+    max-width:550px;
+    margin:auto;
+    padding:20px 15px;
+}
+
+.card {
+    background:white;
+    border-radius:17px;
+    padding:20px;
+    margin-bottom:17px;
+    box-shadow:0 4px 18px #173c7410;
+}
+
+.section-title {
+    color:#073b9c;
+    font-size:16px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+.section-description {
+    color:#77849a;
+    font-size:12px;
+    line-height:1.5;
+    margin-bottom:12px;
+}
+
+.setting {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    padding:17px 0;
+    border-bottom:1px solid #edf0f5;
+}
+
+.setting:last-child {
+    border-bottom:none;
+    padding-bottom:0;
+}
+
+.setting-info {
+    flex:1;
+}
+
+.setting-name {
+    font-size:14px;
+    font-weight:bold;
+    color:#17233c;
+}
+
+.setting-description {
+    font-size:11px;
+    color:#77849a;
+    margin-top:6px;
+    line-height:1.5;
+}
+
+.switch {
+    position:relative;
+    width:48px;
+    height:27px;
+    flex-shrink:0;
+}
+
+.switch input {
+    opacity:0;
+    width:0;
+    height:0;
+}
+
+.slider {
+    position:absolute;
+    inset:0;
+    background:#cbd3df;
+    border-radius:30px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.slider:before {
+    content:"";
+    position:absolute;
+    width:21px;
+    height:21px;
+    left:3px;
+    top:3px;
+    background:white;
+    border-radius:50%;
+    transition:.2s;
+}
+
+.switch input:checked + .slider {
+    background:#0759db;
+}
+
+.switch input:checked + .slider:before {
+    transform:translateX(21px);
+}
+
+.switch input:focus-visible + .slider {
+    outline:3px solid #9fc1ff;
+}
+
+.message {
+    display:none;
+    padding:13px;
+    border-radius:10px;
+    margin-bottom:15px;
+    font-size:12px;
+    line-height:1.5;
+}
+
+.message.success {
+    display:block;
+    background:#eaf7ef;
+    color:#18743b;
+}
+
+.message.error {
+    display:block;
+    background:#fff0f0;
+    color:#b42318;
+}
+
+.info {
+    background:#edf4ff;
+    color:#315b9e;
+    padding:14px;
+    border-radius:11px;
+    font-size:12px;
+    line-height:1.6;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="top">
+        <a href="profile.html" class="back">← Back to Profile</a>
+        <span class="brand">MY VTU</span>
+    </div>
+
+    <h2>Notifications</h2>
+    <p>Choose the updates you want to receive.</p>
+</header>
+
+<main class="container">
+
+    <div id="message" class="message"></div>
+
+    <section class="card">
+
+        <div class="section-title">Transaction Alerts</div>
+        <div class="section-description">
+            Stay informed about your transactions and wallet.
+        </div>
+
+        <div class="setting">
+            <div class="setting-info">
+                <div class="setting-name">Successful Transactions</div>
+                <div class="setting-description">
+                    Get notified when your airtime, data or bill purchase succeeds.
+                </div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" data-setting="successfulTransactions" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting">
+            <div class="setting-info">
+                <div class="setting-name">Failed Transactions</div>
+                <div class="setting-description">
+                    Receive alerts when a purchase fails.
+                </div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" data-setting="failedTransactions" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting">
+            <div class="setting-info">
+                <div class="setting-name">Wallet Funding</div>
+                <div class="setting-description">
+                    Get updates when money is added to your wallet.
+                </div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" data-setting="walletFunding" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <div class="section-title">Account Alerts</div>
+        <div class="section-description">
+            Important information about your My VTU account.
+        </div>
+
+        <div class="setting">
+            <div class="setting-info">
+                <div class="setting-name">Security Alerts</div>
+                <div class="setting-description">
+                    Important account security and login updates.
+                </div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" data-setting="securityAlerts" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting">
+            <div class="setting-info">
+                <div class="setting-name">Account Updates</div>
+                <div class="setting-description">
+                    Important service and account announcements.
+                </div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" data-setting="accountUpdates" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <div class="section-title">Promotional Updates</div>
+        <div class="section-description">
+            Choose whether to receive offers and special announcements.
+        </div>
+
+        <div class="setting">
+            <div class="setting-info">
+                <div class="setting-name">Promotions & Offers</div>
+                <div class="setting-description">
+                    Receive information about discounts and special offers.
+                </div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" data-setting="promotions">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+    </section>
+
+    <div class="info">
+        Your notification preferences are saved to your My VTU account.
+        Turning off a preference does not stop important security or
+        service messages that may be required for your account.
+    </div>
+
+</main>
+
+<script type="module">
+
+import { auth, db, onAuthStateChanged }
+from "./firebase.js";
+
+import {
+    doc,
+    getDoc,
+    setDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const message = document.getElementById("message");
+const switches = document.querySelectorAll("[data-setting]");
+
+let currentUser = null;
+let loading = true;
+let saveQueue = Promise.resolve();
+
+const defaults = {
+    successfulTransactions: true,
+    failedTransactions: true,
+    walletFunding: true,
+    securityAlerts: true,
+    accountUpdates: true,
+    promotions: false
+};
+
+function showMessage(text,type) {
+    message.textContent = text;
+    message.className = "message " + type;
+}
+
+function getPreferences() {
+    const preferences = {};
+
+    switches.forEach(input => {
+        preferences[input.dataset.setting] = input.checked;
+    });
+
+    return preferences;
+}
+
+function applyPreferences(saved) {
+    switches.forEach(input => {
+        const key = input.dataset.setting;
+
+        input.checked = typeof saved[key] === "boolean"
+            ? saved[key]
+            : defaults[key];
+    });
+}
+
+onAuthStateChanged(auth, async user => {
+
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    currentUser = user;
+
+    try {
+
+        const userRef = doc(db,"users",user.uid);
+        const snapshot = await getDoc(userRef);
+
+        if (snapshot.exists()) {
+            const data = snapshot.data();
+            applyPreferences(data.notifications || {});
+        } else {
+            applyPreferences(defaults);
+        }
+
+    } catch(error) {
+
+        console.error(error);
+
+        showMessage(
+            "Could not load notification settings. Please refresh the page.",
+            "error"
+        );
+
+    } finally {
+        loading = false;
+    }
+
+});
+
+switches.forEach(input => {
+
+    input.addEventListener("change",() => {
+
+        if (loading || !currentUser) return;
+
+        const preferences = getPreferences();
+
+        switches.forEach(item => item.disabled = true);
+
+        saveQueue = saveQueue.then(async () => {
+
+            try {
+
+                const userRef = doc(db,"users",currentUser.uid);
+
+                await setDoc(userRef,{
+                    notifications: preferences
+                },{merge:true});
+
+                showMessage(
+                    "Your notification preferences have been saved.",
+                    "success"
+                );
+
+            } catch(error) {
+
+                console.error(error);
+
+                showMessage(
+                    "Unable to save your settings. Please try again.",
+                    "error"
+                );
+
+                // Restore the last saved settings.
+                try {
+                    const userRef = doc(db,"users",currentUser.uid);
+                    const snapshot = await getDoc(userRef);
+
+                    applyPreferences(
+                        snapshot.exists()
+                            ? snapshot.data().notifications || {}
+                            : defaults
+                    );
+                } catch(readError) {
+                    console.error(readError);
+                }
+
+            } finally {
+
+                switches.forEach(item => item.disabled = false);
+
+            }
+
+        });
+
+    });
+
+});
+
+</script>
+
+</body>
+              </html>
+              
