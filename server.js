@@ -1387,4 +1387,177 @@ app.get("/api/referrals", requireAuth, async (req, res) => {
     });
   }
 });
+
   
+// --------------------------------------------------
+// INITIALIZE PRIMARY ADMIN (OWNER)
+// --------------------------------------------------
+
+app.post(
+  "/api/admin/initialize-owner",
+  requireAuth,
+  async (req, res) => {
+    try {
+      if (!requireFirebase(res)) return;
+
+      const setupSecret = String(req.body.setupSecret || "");
+
+      if (
+        !process.env.OWNER_SETUP_SECRET ||
+        !safeCompare(setupSecret, process.env.OWNER_SETUP_SECRET)
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Owner setup authorization failed."
+        });
+      }
+
+      const existingOwner = await admins()
+        .where("role", "==", "owner")
+        .limit(1)
+        .get();
+
+      if (!existingOwner.empty) {
+        return res.status(409).json({
+          success: false,
+          message: "The primary admin has already been initialized."
+        });
+      }
+
+      const userDoc = await users().doc(req.uid).get();
+
+      if (!userDoc.exists) {
+        return res.status(404).json({
+          success: false,
+          message: "User account not found."
+        });
+      }
+
+      const user = userDoc.data();
+
+      await admins().doc(req.uid).set({
+        uid: req.uid,
+        fullName: user.fullName || "",
+        email: user.email || "",
+        phoneNumber: user.phoneNumber || "",
+        role: "owner",
+        status: "active",
+        permissions: ["*"],
+        createdAt: FieldValue.serverTimestamp()
+      });
+
+      await writeAdminLog(req.uid, "owner_initialized");
+
+      return res.json({
+        success: true,
+        message: "Primary admin account initialized."
+      });
+
+    } catch (error) {
+      console.error("Owner initialization error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to initialize owner account."
+      });
+    }
+  }
+);
+
+
+// --------------------------------------------------
+// ADMIN PROFILE
+// --------------------------------------------------
+
+app.get(
+  "/api/admin/profile",
+  requireAuth,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      return res.json({
+        success: true,
+        admin: {
+          uid: req.uid,
+          fullName: req.admin.fullName || "",
+          email: req.admin.email || "",
+          phoneNumber: req.admin.phoneNumber || "",
+          role: req.admin.role,
+          status: req.admin.status,
+          permissions: req.admin.permissions || []
+        }
+      });
+
+    } catch (error) {
+      console.error("Admin profile error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load admin profile."
+      });
+    }
+  }
+);
+
+
+// --------------------------------------------------
+// ADMIN OVERVIEW
+// --------------------------------------------------
+
+app.get(
+  "/api/admin/overview",
+  requireAuth,
+  requireAdmin,
+  requirePermission("dashboard.view"),
+  async (req, res) => {
+    try {
+      const [userSnapshot, transactionSnapshot, paymentSnapshot] =
+        await Promise.all([
+          users().get(),
+          transactions().get(),
+          payments().get()
+        ]);
+
+      const customerCount = userSnapshot.size;
+
+      const successfulTransactions = transactionSnapshot.docs
+        .map((doc) => doc.data())
+        .filter((item) => item.status === "success");
+
+      const successfulPayments = paymentSnapshot.docs
+        .map((doc) => doc.data())
+        .filter((item) => item.status === "success");
+
+      const walletLiability = userSnapshot.docs.reduce(
+        (total, doc) =>
+          total + Number(doc.data().walletBalance || 0),
+        0
+      );
+
+      const totalWalletFunding = successfulPayments.reduce(
+        (total, item) => total + Number(item.amount || 0),
+        0
+      );
+
+      return res.json({
+        success: true,
+        overview: {
+          customers: customerCount,
+          transactions: transactionSnapshot.size,
+          successfulTransactions: successfulTransactions.length,
+          successfulWalletFundings: successfulPayments.length,
+          totalWalletFunding,
+          walletLiability
+        }
+      });
+
+    } catch (error) {
+      console.error("Admin overview error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load admin overview."
+      });
+    }
+  }
+);
