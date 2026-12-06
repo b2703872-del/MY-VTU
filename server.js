@@ -884,3 +884,229 @@ app.post(
         "MYVTU_" + crypto.randomUUID().replace(/-/g, "");
 
       const callbackUrl = String(req.body.callback_url
+, async (req, res) => {
+  try {
+    if (!requireFirebase(res)) return;
+
+    const currentPassword = String(req.body.currentPassword || "");
+    const newPassword = String(req.body.newPassword || "");
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must contain at least 8 characters."
+      });
+    }
+
+    const userRef = users().doc(req.uid);
+    const userDoc = await userRef.get();
+
+    if (!userDoc.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "User account not found."
+      });
+    }
+
+    const user = userDoc.data();
+
+    const matches = await bcrypt.compare(
+      currentPassword,
+      user.passwordHash || ""
+    );
+
+    if (!matches) {
+      return res.status(401).json({
+        success: false,
+        message: "Current password is incorrect."
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+
+    await userRef.update({
+      passwordHash,
+      passwordUpdatedAt: FieldValue.serverTimestamp()
+    });
+
+    return res.json({
+      success: true,
+      message: "Password changed successfully."
+    });
+
+  } catch (error) {
+    console.error("Change password error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to change password."
+    });
+  }
+});
+
+
+// --------------------------------------------------
+// WALLET BALANCE
+// --------------------------------------------------
+
+app.get("/api/wallet/balance", requireAuth, async (req, res) => {
+  try {
+    if (!requireFirebase(res)) return;
+
+    const userDoc = await users().doc(req.uid).get();
+
+    if (!userDoc.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "User account not found."
+      });
+    }
+
+    const user = userDoc.data();
+
+    return res.json({
+      success: true,
+      balance: Number(user.walletBalance || 0)
+    });
+
+  } catch (error) {
+    console.error("Wallet balance error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load wallet balance."
+    });
+  }
+});
+
+
+// --------------------------------------------------
+// PAYSTACK CONFIGURATION
+// --------------------------------------------------
+
+const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
+
+async function verifyPaystackTransaction(reference) {
+  if (!PAYSTACK_SECRET_KEY) {
+    throw new Error("Paystack secret key is not configured.");
+  }
+
+  const response = await axios.get(
+    `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${PAYSTACK_SECRET_KEY}`
+      }
+    }
+  );
+
+  return response.data;
+}
+
+
+// --------------------------------------------------
+// INITIALIZE WALLET FUNDING
+// --------------------------------------------------
+
+app.post("/api/payments/paystack/initialize", requireAuth, async (req, res) => {
+  try {
+    if (!requireFirebase(res)) return;
+
+    const amount = Number(req.body.amount);
+
+    if (!Number.isFinite(amount) || amount < 500 || amount > 500000) {
+      return res.status(400).json({
+        success: false,
+        message: "Funding amount must be between ₦500 and ₦500,000."
+      });
+    }
+
+    if (!PAYSTACK_SECRET_KEY) {
+      return res.status(500).json({
+        success: false,
+        message: "Payment service is not configured."
+      });
+    }
+
+    const userDoc = await users().doc(req.uid).get();
+
+    if (!userDoc.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "User account not found."
+      });
+    }
+
+    const user = userDoc.data();
+    const email = String(user.email || "").trim();
+
+    if (!validEmail(email)) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid email address is required for wallet funding."
+      });
+    }
+
+    const reference =
+      "MYVTU_" + Date.now() + "_" +
+      crypto.randomBytes(6).toString("hex");
+
+    const paymentRef = payments().doc(reference);
+
+    await paymentRef.set({
+      uid: req.uid,
+      email,
+      amount,
+      amountKobo: Math.round(amount * 100),
+      reference,
+      status: "pending",
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    const response = await axios.post(
+      "https://api.paystack.co/transaction/initialize",
+      {
+        email,
+        amount: Math.round(amount * 100),
+        reference,
+        callback_url: `${process.env.APP_BASE_URL || ""}/wallet.html`,
+        metadata: {
+          uid: req.uid,
+          purpose: "wallet_funding"
+        }
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${PAYSTACK_SECRET_KEY}`,
+          "Content-Type": "application/json"
+        }
+      }
+    );
+
+    if (!response.data.status) {
+      throw new Error("Paystack could not initialize payment.");
+    }
+
+    await paymentRef.update({
+      accessCode: response.data.data.access_code
+    });
+
+    return res.json({
+      success: true,
+      authorization_url: response.data.data.authorization_url,
+      reference
+    });
+
+  } catch (error) {
+    console.error(
+      "Paystack initialization error:",
+      error.response?.data || error.message
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to start wallet funding. Please try again."
+    });
+  }
+});
+  
