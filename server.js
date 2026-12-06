@@ -2001,3 +2001,38 @@ app.post("/api/auth/register/verify", async (req, res) => {
   }
 });
       
+
+// CLUBKONNECT AIRTIME CONNECTION
+const CLUBKONNECT_USER_ID = process.env.CLUBKONNECT_USER_ID;
+const CLUBKONNECT_API_KEY = process.env.CLUBKONNECT_API_KEY;
+
+async function clubKonnectAirtime({
+  network,
+  amount,
+  phone,
+  requestId
+}) {
+  if (!CLUBKONNECT_USER_ID || !CLUBKONNECT_API_KEY) {
+    throw new Error("ClubKonnect credentials are missing");
+  }
+
+  const params = new URLSearchParams({
+    UserID: CLUBKONNECT_USER_ID,
+    APIKey: CLUBKONNECT_API_KEY,
+    MobileNetwork: String(network),
+    Amount: String(amount),
+    MobileNumber: String(phone),
+    RequestID: String(requestId)
+  });
+
+  const url =
+    "https://www.nellobytesystems.com/APIAirtimeV1.asp?" +
+    params.toString();
+
+  const response = await axios.get(url, {
+    timeout: 30000
+  });
+
+  return response.data;
+}
+  
