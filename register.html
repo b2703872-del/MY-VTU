@@ -358,40 +358,14 @@ body {
 
 <script type="module">
 
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+// Use the shared Firebase configuration.
+import { auth, signInWithCustomToken }
+from "./firebase.js";
 
-import { getAuth, signInWithCustomToken }
-from "./firebase-auth.js";
-
-// =====================================
-// FIREBASE CONFIGURATION
-// Replace these placeholder values with
-// the configuration from your firebase.js
-// =====================================
-
-const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_AUTH_DOMAIN",
-    projectId: "my-vtu-beb49",
-    storageBucket: "YOUR_STORAGE_BUCKET",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_APP_ID"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-// =====================================
-// MY VTU BACKEND
-// =====================================
-
+// My VTU backend
 const API_URL = "https://my-vtu-2kyj.vercel.app";
 
-// =====================================
-// PASSWORD VISIBILITY
-// =====================================
-
+// Password visibility
 window.togglePassword = function(id, button) {
     const input = document.getElementById(id);
 
@@ -404,10 +378,7 @@ window.togglePassword = function(id, button) {
     }
 };
 
-// =====================================
-// MESSAGE DISPLAY
-// =====================================
-
+// Message display
 function showMessage(message, type) {
     const box = document.getElementById("message");
 
@@ -415,10 +386,7 @@ function showMessage(message, type) {
     box.className = "message " + type;
 }
 
-// =====================================
-// PHONE NORMALIZATION
-// =====================================
-
+// Nigerian phone number normalization
 function normalizePhone(phone) {
     let value = phone.replace(/[\s-]/g, "");
 
@@ -433,10 +401,7 @@ function normalizePhone(phone) {
     return null;
 }
 
-// =====================================
-// REGISTRATION
-// =====================================
-
+// Registration
 document.getElementById("registerForm")
 .addEventListener("submit", async function(event) {
 
@@ -541,7 +506,7 @@ document.getElementById("registerForm")
             throw new Error("Login session was not returned.");
         }
 
-        // Exchange Firebase custom token for a signed-in session
+        // Sign in using the custom token returned by the backend.
         await signInWithCustomToken(auth, result.customToken);
 
         showMessage(
@@ -574,4 +539,5 @@ document.getElementById("registerForm")
 </script>
 
 </body>
-</html>
+                </html>
+                        
