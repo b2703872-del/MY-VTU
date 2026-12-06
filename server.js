@@ -1561,3 +1561,283 @@ app.get(
     }
   }
 );
+
+// --------------------------------------------------
+// ADMIN CUSTOMER LIST
+// --------------------------------------------------
+
+app.get(
+  "/api/admin/users",
+  requireAuth,
+  requireAdmin,
+  requirePermission("users.view"),
+  async (req, res) => {
+    try {
+      const snapshot = await users()
+        .limit(100)
+        .get();
+
+      const customers = snapshot.docs.map((doc) => {
+        const user = doc.data();
+
+        return {
+          uid: doc.id,
+          fullName: user.fullName || "",
+          email: user.email || "",
+          phoneNumber: user.phoneNumber || "",
+          status: user.status || "active",
+          walletBalance: Number(user.walletBalance || 0),
+          createdAt: user.createdAt || null
+        };
+      });
+
+      return res.json({
+        success: true,
+        customers
+      });
+
+    } catch (error) {
+      console.error("Admin customer list error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load customers."
+      });
+    }
+  }
+);
+
+
+// --------------------------------------------------
+// ADMIN ACTIVATE OR SUSPEND CUSTOMER
+// --------------------------------------------------
+
+app.post(
+  "/api/admin/users/:uid/status",
+  requireAuth,
+  requireAdmin,
+  requirePermission("users.manage"),
+  async (req, res) => {
+    try {
+      const uid = String(req.params.uid || "");
+      const status = String(req.body.status || "");
+
+      if (!uid || !["active", "suspended"].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid customer or account status."
+        });
+      }
+
+      const userRef = users().doc(uid);
+      const userDoc = await userRef.get();
+
+      if (!userDoc.exists) {
+        return res.status(404).json({
+          success: false,
+          message: "Customer not found."
+        });
+      }
+
+      await userRef.update({
+        status,
+        statusUpdatedAt: FieldValue.serverTimestamp(),
+        statusUpdatedBy: req.uid
+      });
+
+      await writeAdminLog(req.uid, "customer_status_updated", {
+        customerUid: uid,
+        newStatus: status
+      });
+
+      return res.json({
+        success: true,
+        message: `Customer account ${status}.`
+      });
+
+    } catch (error) {
+      console.error("Customer status update error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to update customer status."
+      });
+    }
+  }
+);
+
+
+// --------------------------------------------------
+// ADMIN TRANSACTION LIST
+// --------------------------------------------------
+
+app.get(
+  "/api/admin/transactions",
+  requireAuth,
+  requireAdmin,
+  requirePermission("transactions.view"),
+  async (req, res) => {
+    try {
+      const snapshot = await transactions()
+        .limit(100)
+        .get();
+
+      const records = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+
+      records.sort((a, b) => {
+        const dateA = a.createdAt?.toMillis
+          ? a.createdAt.toMillis()
+          : 0;
+        const dateB = b.createdAt?.toMillis
+          ? b.createdAt.toMillis()
+          : 0;
+
+        return dateB - dateA;
+      });
+
+      return res.json({
+        success: true,
+        transactions: records
+      });
+
+    } catch (error) {
+      console.error("Admin transactions error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load transactions."
+      });
+    }
+  }
+);
+  
+// --------------------------------------------------
+// ADMIN ACTIVITY LOGS
+// --------------------------------------------------
+
+app.get(
+  "/api/admin/logs",
+  requireAuth,
+  requireAdmin,
+  requirePermission("logs.view"),
+  async (req, res) => {
+    try {
+      const snapshot = await adminLogs()
+        .limit(100)
+        .get();
+
+      const logs = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+
+      logs.sort((a, b) => {
+        const dateA = a.createdAt?.toMillis
+          ? a.createdAt.toMillis()
+          : 0;
+        const dateB = b.createdAt?.toMillis
+          ? b.createdAt.toMillis()
+          : 0;
+
+        return dateB - dateA;
+      });
+
+      return res.json({
+        success: true,
+        logs
+      });
+
+    } catch (error) {
+      console.error("Admin logs error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to load admin logs."
+      });
+    }
+  }
+);
+
+
+// --------------------------------------------------
+// ADMIN VENDOR BALANCES
+// --------------------------------------------------
+
+app.get(
+  "/api/admin/vendor-balances",
+  requireAuth,
+  requireAdmin,
+  requirePermission("vendors.view"),
+  async (req, res) => {
+    try {
+      // Supplier APIs have not yet been connected.
+      // Never display invented or estimated balances.
+
+      return res.status(503).json({
+        success: false,
+        message: "Vendor balance integration is not configured yet.",
+        balances: {
+          clubkonnect: null,
+          vtukonnect: null
+        },
+        lastUpdated: null
+      });
+
+    } catch (error) {
+      console.error("Vendor balance error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to retrieve vendor balances."
+      });
+    }
+  }
+);
+                      
+// --------------------------------------------------
+// API NOT FOUND
+// --------------------------------------------------
+
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "The requested API route was not found."
+  });
+});
+
+
+// --------------------------------------------------
+// GLOBAL ERROR HANDLER
+// --------------------------------------------------
+
+app.use((error, req, res, next) => {
+  console.error("Server error:", error);
+
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  return res.status(500).json({
+    success: false,
+    message: "An unexpected server error occurred."
+  });
+});
+
+
+// --------------------------------------------------
+// START SERVER
+// --------------------------------------------------
+
+const PORT = process.env.PORT || 3000;
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`My VTU server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;
+    
