@@ -4,349 +4,232 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My VTU - Fund Wallet</title>
+<meta name="theme-color" content="#0759db">
+<title>My Wallet - My VTU</title>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{
-  font-family:Arial,sans-serif;
-  background:#f3f7ff;
-  color:#17233c;
-}
-header{
-  background:linear-gradient(135deg,#0759db,#073b9c);
-  color:white;
-  padding:22px 18px;
-}
-.top{
-  max-width:600px;
-  margin:auto;
-  display:flex;
-  align-items:center;
-  gap:14px;
-}
-.back{
-  color:white;
-  text-decoration:none;
-  font-size:27px;
-}
-header h2{font-size:20px}
-header p{font-size:12px;opacity:.85;margin-top:4px}
-.container{
-  max-width:600px;
-  margin:22px auto;
-  padding:0 16px 35px;
-}
-.balance{
-  background:linear-gradient(135deg,#0759db,#073b9c);
-  color:white;
-  padding:23px;
-  border-radius:18px;
-  box-shadow:0 9px 25px rgba(7,65,160,.18);
-  margin-bottom:22px;
-}
-.balance small{opacity:.85;font-size:13px}
-.balance h1{font-size:30px;margin-top:10px}
-.balance p{font-size:12px;margin-top:8px;opacity:.8}
-.card{
-  background:white;
-  padding:21px;
-  border-radius:17px;
-  box-shadow:0 5px 20px rgba(20,60,120,.06);
-  margin-bottom:17px;
-}
-.card h3{font-size:17px;margin-bottom:8px}
-.sub{font-size:12px;color:#8490a5;margin-bottom:18px}
-.amounts{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-}
-.amount{
-  border:1px solid #dce6f5;
-  background:#f8faff;
-  color:#0759db;
-  padding:13px 5px;
-  border-radius:10px;
-  font-size:14px;
-  font-weight:bold;
-  cursor:pointer;
-}
-.amount.active{
-  background:#0759db;
-  color:white;
-  border-color:#0759db;
-}
-label{
-  display:block;
-  font-size:13px;
-  font-weight:bold;
-  margin:19px 0 8px;
-}
-input{
-  width:100%;
-  padding:15px;
-  border:1px solid #dce4f0;
-  border-radius:10px;
-  outline:none;
-  font-size:16px;
-}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f3f6fc;color:#17243a;padding-bottom:35px}
+.header{background:linear-gradient(120deg,#0879ff,#0646b8);color:white;padding:25px 20px 35px;border-radius:0 0 25px 25px}
+.top{display:flex;align-items:center;gap:15px;margin-bottom:25px}
+.back{color:white;text-decoration:none;font-size:24px}
+.top h2{font-size:20px}
+.container{max-width:500px;margin:-5px auto 0;padding:0 17px}
+.balance-card{background:white;border-radius:18px;padding:23px;box-shadow:0 8px 25px rgba(0,40,100,.08);margin-top:-5px}
+.balance-label{color:#7b8799;font-size:13px}
+.balance{font-size:32px;font-weight:bold;margin:12px 0;color:#142b50}
+.balance small{font-size:17px}
+.refresh{border:0;background:#edf4ff;color:#0759db;padding:9px 13px;border-radius:8px;font-weight:bold}
+.section{margin-top:25px}
+.section h3{font-size:17px;margin-bottom:14px}
+.fund-card{background:white;border-radius:17px;padding:20px;box-shadow:0 5px 20px rgba(0,40,100,.05)}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:9px}
+input{width:100%;height:50px;border:1px solid #dce4f0;border-radius:10px;padding:0 13px;font-size:16px;outline:none}
 input:focus{border-color:#0759db}
-button.pay{
-  width:100%;
-  border:0;
-  padding:16px;
-  border-radius:11px;
-  margin-top:20px;
-  background:linear-gradient(135deg,#0759db,#073b9c);
-  color:white;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
-}
-button:disabled{opacity:.6}
-.notice{
-  background:#edf4ff;
-  padding:13px;
-  border-radius:10px;
-  color:#526078;
-  font-size:12px;
-  line-height:1.6;
-  margin-top:15px;
-}
-.message{
-  display:none;
-  padding:13px;
-  border-radius:10px;
-  margin-top:14px;
-  font-size:13px;
-  line-height:1.5;
-}
-.error{display:block;background:#fff0f0;color:#c62828}
-.success{display:block;background:#eaf8ef;color:#18763b}
-footer{
-  text-align:center;
-  font-size:11px;
-  color:#9aa4b5;
-  padding:15px;
-}
+.hint{font-size:12px;color:#8290a3;margin-top:9px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}
+.preset{background:#f0f5ff;color:#0759db;border:1px solid #dce8ff;padding:12px 5px;border-radius:9px;font-weight:bold}
+.preset:active{background:#dceaff}
+.primary{width:100%;height:51px;background:linear-gradient(110deg,#0879ff,#0648bd);border:0;color:white;border-radius:11px;font-size:15px;font-weight:bold;margin-top:13px}
+button{cursor:pointer}
+.primary:disabled{opacity:.6}
+.notice{font-size:12px;color:#778399;margin-top:12px;line-height:1.5}
+.transactions{background:white;border-radius:15px;padding:18px;box-shadow:0 5px 20px rgba(0,40,100,.05)}
+.empty{text-align:center;color:#8490a2;font-size:13px;padding:22px 5px}
+.transaction{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #edf0f5}
+.transaction:last-child{border:0}
+.tx-title{font-size:13px;font-weight:bold}
+.tx-date{font-size:11px;color:#8490a2;margin-top:5px}
+.tx-amount{font-weight:bold;font-size:14px}
+.message{display:none;padding:12px;border-radius:9px;font-size:13px;margin-top:12px;line-height:1.5}
+.error{display:block;background:#fff0ef;color:#b42318}
+.success{display:block;background:#eafaf1;color:#087443}
 </style>
 </head>
 
 <body>
 
-<header>
-  <div class="top">
-    <a class="back" href="dashboard.html">‹</a>
-    <div>
-      <h2>Fund Wallet</h2>
-      <p>Add money securely to your My VTU wallet</p>
+<div class="header">
+    <div class="top">
+        <a class="back" href="dashboard.html">‹</a>
+        <h2>My Wallet</h2>
     </div>
-  </div>
-</header>
+    <p>Manage your My VTU wallet securely.</p>
+</div>
 
-<main class="container">
+<div class="container">
 
-  <section class="balance">
-    <small>Available Wallet Balance</small>
-    <h1 id="balance">₦0.00</h1>
-    <p>Your wallet balance</p>
-  </section>
-
-  <section class="card">
-    <h3>Add Money</h3>
-    <p class="sub">Select an amount or enter your preferred amount.</p>
-
-    <div class="amounts">
-      <button class="amount" type="button" data-amount="100">₦100</button>
-      <button class="amount" type="button" data-amount="200">₦200</button>
-      <button class="amount" type="button" data-amount="500">₦500</button>
-      <button class="amount" type="button" data-amount="1000">₦1,000</button>
-      <button class="amount" type="button" data-amount="2000">₦2,000</button>
-      <button class="amount" type="button" data-amount="5000">₦5,000</button>
+    <div class="balance-card">
+        <div class="balance-label">Available wallet balance</div>
+        <div class="balance" id="walletBalance">₦••••••</div>
+        <button class="refresh" id="refreshButton" onclick="loadWallet()">
+            ↻ Refresh balance
+        </button>
     </div>
 
-    <label for="amount">Enter Amount (₦)</label>
-    <input id="amount" type="number" min="100" step="1"
-      placeholder="Minimum funding amount is ₦100">
+    <div class="section">
+        <h3>Fund your wallet</h3>
 
-    <button class="pay" id="payButton" type="button">
-      Continue to Payment
-    </button>
+        <div class="fund-card">
+            <label for="amount">Enter amount (₦)</label>
+            <input type="number" id="amount"
+                placeholder="Minimum ₦500"
+                min="500" max="500000">
 
-    <div id="message" class="message"></div>
+            <div class="presets">
+                <button class="preset" onclick="setAmount(500)">₦500</button>
+                <button class="preset" onclick="setAmount(1000)">₦1,000</button>
+                <button class="preset" onclick="setAmount(2000)">₦2,000</button>
+                <button class="preset" onclick="setAmount(5000)">₦5,000</button>
+                <button class="preset" onclick="setAmount(10000)">₦10,000</button>
+                <button class="preset" onclick="setAmount(20000)">₦20,000</button>
+            </div>
 
-    <div class="notice">
-      <strong>Secure Payment</strong><br>
-      Payments are processed through Paystack. Your wallet will only
-      be credited after the server verifies a successful payment.
+            <button class="primary" id="fundButton" onclick="fundWallet()">
+                Fund Wallet Securely
+            </button>
+
+            <p class="hint">Minimum: ₦500 · Maximum: ₦500,000</p>
+            <p class="notice">
+                Payments are processed securely through Paystack.
+                Your wallet is credited after successful payment verification.
+            </p>
+
+            <div id="fundMessage" class="message"></div>
+        </div>
     </div>
-  </section>
 
-  <footer>© 2026 My VTU. All rights reserved.</footer>
+    <div class="section">
+        <h3>Recent transactions</h3>
+        <div class="transactions" id="transactions">
+            <div class="empty">Transaction history will appear here.</div>
+        </div>
+    </div>
 
-</main>
+</div>
 
-<script type="module">
-import {auth} from "./firebase.js";
-import {onAuthStateChanged} from
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+<script>
+const API_BASE = "";
 
-const API = "https://my-vtu-2kyj.vercel.app";
-
-const amountInput = document.getElementById("amount");
-const payButton = document.getElementById("payButton");
-const message = document.getElementById("message");
-const balanceDisplay = document.getElementById("balance");
-
-let currentUser = null;
-
-function showMessage(text,type){
-  message.className = "message " + type;
-  message.textContent = text;
+function getToken() {
+    return localStorage.getItem("token") ||
+           localStorage.getItem("authToken") ||
+           localStorage.getItem("myvtu_token") ||
+           localStorage.getItem("myVtuToken") ||
+           "";
 }
 
-function money(value){
-  return "₦" + Number(value || 0).toLocaleString("en-NG",{
-    minimumFractionDigits:2,
-    maximumFractionDigits:2
-  });
+function showMessage(message, type) {
+    const box = document.getElementById("fundMessage");
+    box.textContent = message;
+    box.className = "message " + type;
 }
 
-document.querySelectorAll(".amount").forEach(button=>{
-  button.addEventListener("click",()=>{
-    document.querySelectorAll(".amount").forEach(item=>
-      item.classList.remove("active")
-    );
-    button.classList.add("active");
-    amountInput.value = button.dataset.amount;
-  });
-});
-
-amountInput.addEventListener("input",()=>{
-  document.querySelectorAll(".amount").forEach(item=>
-    item.classList.remove("active")
-  );
-});
-
-async function getToken(){
-  if(!currentUser) throw new Error("Please log in again.");
-  return await currentUser.getIdToken();
+function setAmount(amount) {
+    document.getElementById("amount").value = amount;
 }
 
-async function loadBalance(){
-  try{
-    const token = await getToken();
+async function apiRequest(endpoint, method = "GET", body = null) {
+    const token = getToken();
 
-    const response = await fetch(API + "/api/wallet/balance",{
-      headers:{Authorization:"Bearer " + token}
-    });
-
-    const result = await response.json();
-
-    if(!response.ok || !result.success){
-      throw new Error(result.message || "Unable to load wallet balance.");
+    if (!token) {
+        window.location.href = "login.html";
+        throw new Error("Please log in to continue.");
     }
 
-    balanceDisplay.textContent = money(result.balance);
-  }catch(error){
-    balanceDisplay.textContent = "Unavailable";
-    console.error("Wallet balance:",error);
-  }
-}
+    const options = {
+        method,
+        headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+        }
+    };
 
-async function verifyReturnedPayment(){
-  const params = new URLSearchParams(location.search);
-  const reference = params.get("reference");
+    if (body) options.body = JSON.stringify(body);
 
-  if(!reference) return;
+    const response = await fetch(API_BASE + endpoint, options);
+    const data = await response.json();
 
-  showMessage("Verifying your payment. Please wait...","success");
-
-  try{
-    const token = await getToken();
-
-    const response = await fetch(
-      API + "/api/payments/paystack/verify?reference=" +
-      encodeURIComponent(reference),
-      {headers:{Authorization:"Bearer " + token}}
-    );
-
-    const result = await response.json();
-
-    if(!response.ok || !result.success){
-      throw new Error(result.message || "Payment verification failed.");
+    if (!response.ok) {
+        throw new Error(data.message || data.error || "Request failed.");
     }
 
-    showMessage(
-      result.message || "Payment verified successfully.",
-      "success"
-    );
-
-    await loadBalance();
-
-    history.replaceState({},document.title,location.pathname);
-  }catch(error){
-    showMessage(error.message,"error");
-  }
+    return data;
 }
 
-payButton.addEventListener("click",async()=>{
-  const amount = Number(amountInput.value);
+async function loadWallet() {
+    const balanceElement = document.getElementById("walletBalance");
+    const refreshButton = document.getElementById("refreshButton");
 
-  if(!Number.isFinite(amount) || amount < 100 || !Number.isInteger(amount)){
-    showMessage("Enter a valid whole amount of at least ₦100.","error");
-    return;
-  }
+    refreshButton.disabled = true;
 
-  payButton.disabled = true;
-  payButton.textContent = "Connecting to Paystack...";
+    try {
+        const result = await apiRequest("/api/wallet/balance");
 
-  try{
-    const token = await getToken();
+        const balance = Number(
+            result.balance ??
+            result.walletBalance ??
+            result.data?.balance ??
+            result.data?.walletBalance
+        );
 
-    const response = await fetch(
-      API + "/api/payments/paystack/initialize",
-      {
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-          Authorization:"Bearer " + token
-        },
-        body:JSON.stringify({
-          amount:amount,
-          callback_url:location.origin + location.pathname
-        })
-      }
-    );
+        if (!Number.isFinite(balance)) {
+            throw new Error("Wallet balance response needs to be checked.");
+        }
 
-    const result = await response.json();
+        balanceElement.textContent = "₦" +
+            balance.toLocaleString("en-NG", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
 
-    if(!response.ok || !result.success || !result.authorizationUrl){
-      throw new Error(result.message || "Unable to start payment.");
+    } catch (error) {
+        balanceElement.textContent = "Unable to load";
+    } finally {
+        refreshButton.disabled = false;
+    }
+}
+
+async function fundWallet() {
+    const amount = Number(document.getElementById("amount").value);
+    const button = document.getElementById("fundButton");
+
+    if (!Number.isFinite(amount) || amount < 500 || amount > 500000) {
+        showMessage("Enter an amount between ₦500 and ₦500,000.", "error");
+        return;
     }
 
-    location.href = result.authorizationUrl;
+    button.disabled = true;
+    button.textContent = "Connecting to Paystack...";
 
-  }catch(error){
-    showMessage(error.message || "Payment could not be started.","error");
-    payButton.disabled = false;
-    payButton.textContent = "Continue to Payment";
-  }
-});
+    try {
+        const result = await apiRequest(
+            "/api/payments/paystack/initialize",
+            "POST",
+            { amount }
+        );
 
-onAuthStateChanged(auth,async user=>{
-  if(!user){
-    location.href = "login.html";
-    return;
-  }
+        const paymentUrl =
+            result.authorization_url ||
+            result.data?.authorization_url ||
+            result.data?.data?.authorization_url;
 
-  currentUser = user;
-  await loadBalance();
-  await verifyReturnedPayment();
-});
+        if (!paymentUrl) {
+            throw new Error("Payment link was not returned by the server.");
+        }
+
+        window.location.href = paymentUrl;
+
+    } catch (error) {
+        showMessage(error.message, "error");
+        button.disabled = false;
+        button.textContent = "Fund Wallet Securely";
+    }
+}
+
+loadWallet();
 </script>
 
 </body>
-  </html>
+      </html>
   
