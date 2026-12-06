@@ -1110,3 +1110,178 @@ app.post("/api/payments/paystack/initialize", requireAuth, async (req, res) => {
   }
 });
   
+
+// --------------------------------------------------
+// VERIFY PAYMENT AND CREDIT WALLET
+// --------------------------------------------------
+
+async function verifyAndCreditPayment(reference) {
+  const result = await verifyPaystackTransaction(reference);
+
+  if (!result.status || result.data.status !== "success") {
+    throw new Error("Payment has not been confirmed as successful.");
+  }
+
+  const paymentRef = payments().doc(reference);
+  const paymentDoc = await paymentRef.get();
+
+  if (!paymentDoc.exists) {
+    throw new Error("Payment reference was not found.");
+  }
+
+  const payment = paymentDoc.data();
+
+  if (payment.status === "success") {
+    return {
+      alreadyCredited: true,
+      amount: payment.amount
+    };
+  }
+
+  if (
+    Number(result.data.amount) !== Number(payment.amountKobo) ||
+    result.data.reference !== reference ||
+    result.data.metadata?.uid !== payment.uid
+  ) {
+    throw new Error("Payment details could not be verified.");
+  }
+
+  const userRef = users().doc(payment.uid);
+  const transactionRef = transactions().doc(reference);
+
+  await db.runTransaction(async (transaction) => {
+    const freshPayment = await transaction.get(paymentRef);
+    const freshUser = await transaction.get(userRef);
+
+    if (!freshPayment.exists || !freshUser.exists) {
+      throw new Error("Payment or customer account not found.");
+    }
+
+    if (freshPayment.data().status === "success") {
+      return;
+    }
+
+    const currentBalance = Number(
+      freshUser.data().walletBalance || 0
+    );
+
+    const newBalance = currentBalance + Number(payment.amount);
+
+    transaction.update(userRef, {
+      walletBalance: newBalance
+    });
+
+    transaction.update(paymentRef, {
+      status: "success",
+      verifiedAt: FieldValue.serverTimestamp()
+    });
+
+    transaction.set(transactionRef, {
+      uid: payment.uid,
+      type: "wallet_funding",
+      amount: Number(payment.amount),
+      status: "success",
+      reference,
+      description: "Wallet funding",
+      createdAt: FieldValue.serverTimestamp()
+    });
+  });
+
+  return {
+    alreadyCredited: false,
+    amount: payment.amount
+  };
+}
+
+
+// --------------------------------------------------
+// PAYSTACK RETURN VERIFICATION
+// --------------------------------------------------
+
+app.get("/api/payments/paystack/verify", requireAuth, async (req, res) => {
+  try {
+    const reference = String(req.query.reference || "").trim();
+
+    if (!reference) {
+      return res.status(400).json({
+        success: false,
+        message: "Payment reference is required."
+      });
+    }
+
+    const paymentDoc = await payments().doc(reference).get();
+
+    if (
+      !paymentDoc.exists ||
+      paymentDoc.data().uid !== req.uid
+    ) {
+      return res.status(404).json({
+        success: false,
+        message: "Payment record not found."
+      });
+    }
+
+    const result = await verifyAndCreditPayment(reference);
+
+    return res.json({
+      success: true,
+      message: result.alreadyCredited
+        ? "This payment was already added to your wallet."
+        : "Payment verified and wallet credited successfully.",
+      amount: result.amount
+    });
+
+  } catch (error) {
+    console.error("Payment verification error:", error.message);
+
+    return res.status(400).json({
+      success: false,
+      message: "Payment could not be verified. Please contact support if you were debited."
+    });
+  }
+});
+
+
+// --------------------------------------------------
+// PAYSTACK WEBHOOK
+// --------------------------------------------------
+
+app.post("/api/payments/paystack/webhook", async (req, res) => {
+  try {
+    if (!PAYSTACK_SECRET_KEY) {
+      return res.sendStatus(503);
+    }
+
+    const signature = req.headers["x-paystack-signature"];
+
+    const expectedSignature = crypto
+      .createHmac("sha512", PAYSTACK_SECRET_KEY)
+      .update(req.rawBody)
+      .digest("hex");
+
+    if (
+      !signature ||
+      !safeCompare(signature, expectedSignature)
+    ) {
+      return res.sendStatus(401);
+    }
+
+    const event = req.body;
+
+    if (
+      event.event === "charge.success" &&
+      event.data?.reference
+    ) {
+      await verifyAndCreditPayment(
+        String(event.data.reference)
+      );
+    }
+
+    return res.sendStatus(200);
+
+  } catch (error) {
+    console.error("Paystack webhook error:", error.message);
+    return res.sendStatus(500);
+  }
+});
+  
