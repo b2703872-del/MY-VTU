@@ -1841,3 +1841,163 @@ if (require.main === module) {
 
 module.exports = app;
     
+
+ // --------------------------------------------------
+// VERIFY OTP AND CREATE ACCOUNT
+// --------------------------------------------------
+
+app.post("/api/auth/register/verify", async (req, res) => {
+  let createdUserUid = null;
+
+  try {
+    if (!requireFirebase(res)) return;
+
+    const email = String(req.body.email || "")
+      .trim()
+      .toLowerCase();
+
+    const otp = String(req.body.otp || "").trim();
+
+    if (!validEmail(email) || !/^\d{6}$/.test(otp)) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter your email and the 6-digit verification code."
+      });
+    }
+
+    const pendingRef = pendingRegistrations().doc(hashValue(email));
+    const pendingDoc = await pendingRef.get();
+
+    if (!pendingDoc.exists) {
+      return res.status(400).json({
+        success: false,
+        message: "Registration not found. Please register again."
+      });
+    }
+
+    const pending = pendingDoc.data();
+
+    if (pending.expiresAt < Date.now()) {
+      await pendingRef.delete();
+
+      return res.status(400).json({
+        success: false,
+        message: "Verification code expired. Please register again."
+      });
+    }
+
+    if (pending.attempts >= 5) {
+      await pendingRef.delete();
+
+      return res.status(429).json({
+        success: false,
+        message: "Too many incorrect attempts. Please register again."
+      });
+    }
+
+    const submittedHash = otpHash(email, otp);
+
+    if (!safeCompare(submittedHash, pending.otpHash)) {
+      await pendingRef.update({
+        attempts: FieldValue.increment(1)
+      });
+
+      return res.status(400).json({
+        success: false,
+        message: "Incorrect verification code."
+      });
+    }
+
+    const existingEmail = await auth.getUserByEmail(email)
+      .catch(() => null);
+
+    const existingPhone = await auth.getUserByPhoneNumber(pending.phone)
+      .catch(() => null);
+
+    if (existingEmail || existingPhone) {
+      await pendingRef.delete();
+
+      return res.status(409).json({
+        success: false,
+        message: "An account already exists with this email or phone number."
+      });
+    }
+
+    // Firebase account does not need a password here.
+    // My VTU verifies passwords using the stored bcrypt hash.
+    const userRecord = await auth.createUser({
+      email,
+      emailVerified: true,
+      phoneNumber: pending.phone,
+      displayName: pending.fullName,
+      disabled: false
+    });
+
+    createdUserUid = userRecord.uid;
+
+    const referralCode = makeReferralCode();
+    let referredBy = null;
+
+    if (pending.referralCode) {
+      const referralSnapshot = await users()
+        .where("referralCode", "==", pending.referralCode)
+        .limit(1)
+        .get();
+
+      if (
+        !referralSnapshot.empty &&
+        referralSnapshot.docs[0].id !== userRecord.uid
+      ) {
+        referredBy = referralSnapshot.docs[0].id;
+      }
+    }
+
+    await users().doc(userRecord.uid).set({
+      fullName: pending.fullName,
+      email,
+      emailVerified: true,
+      phoneNumber: pending.phone,
+      passwordHash: pending.passwordHash,
+      role: "customer",
+      status: "active",
+      walletBalance: 0,
+      purchasePinHash: null,
+      pinAttempts: 0,
+      pinLockedUntil: null,
+      referralCode,
+      referredBy,
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    if (referredBy) {
+      await referrals().add({
+        referrerUid: referredBy,
+        referredUid: userRecord.uid,
+        rewardAmount: 10,
+        status: "pending",
+        createdAt: FieldValue.serverTimestamp()
+      });
+    }
+
+    await pendingRef.delete();
+
+    return res.json({
+      success: true,
+      message: "Your account has been created. Please log in."
+    });
+
+  } catch (error) {
+    console.error("OTP verification error:", error);
+
+    // Clean up an incomplete Firebase account if creation failed.
+    if (createdUserUid) {
+      await auth.deleteUser(createdUserUid).catch(() => {});
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to verify your account. Please try again."
+    });
+  }
+});
+      
