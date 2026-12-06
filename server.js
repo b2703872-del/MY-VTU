@@ -1285,3 +1285,106 @@ app.post("/api/payments/paystack/webhook", async (req, res) => {
   }
 });
   
+
+// --------------------------------------------------
+// CUSTOMER TRANSACTION HISTORY
+// --------------------------------------------------
+
+app.get("/api/transactions", requireAuth, async (req, res) => {
+  try {
+    if (!requireFirebase(res)) return;
+
+    const snapshot = await transactions()
+      .where("uid", "==", req.uid)
+      .limit(100)
+      .get();
+
+    const records = snapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    records.sort((a, b) => {
+      const dateA = a.createdAt?.toMillis
+        ? a.createdAt.toMillis()
+        : 0;
+      const dateB = b.createdAt?.toMillis
+        ? b.createdAt.toMillis()
+        : 0;
+
+      return dateB - dateA;
+    });
+
+    return res.json({
+      success: true,
+      transactions: records
+    });
+
+  } catch (error) {
+    console.error("Transaction history error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load transaction history."
+    });
+  }
+});
+
+
+// --------------------------------------------------
+// CUSTOMER REFERRAL DETAILS
+// --------------------------------------------------
+
+app.get("/api/referrals", requireAuth, async (req, res) => {
+  try {
+    if (!requireFirebase(res)) return;
+
+    const userDoc = await users().doc(req.uid).get();
+
+    if (!userDoc.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "User account not found."
+      });
+    }
+
+    const user = userDoc.data();
+
+    const snapshot = await referrals()
+      .where("referrerUid", "==", req.uid)
+      .get();
+
+    const referralRecords = snapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    const successfulReferrals = referralRecords.filter(
+      (item) => item.status === "paid"
+    ).length;
+
+    const pendingReferrals = referralRecords.filter(
+      (item) => item.status === "pending"
+    ).length;
+
+    return res.json({
+      success: true,
+      referralCode: user.referralCode || null,
+      referralCount: referralRecords.length,
+      successfulReferrals,
+      pendingReferrals,
+      totalEarned: referralRecords
+        .filter((item) => item.status === "paid")
+        .reduce((total, item) => total + Number(item.rewardAmount || 0), 0)
+    });
+
+  } catch (error) {
+    console.error("Referral details error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load referral details."
+    });
+  }
+});
+  
