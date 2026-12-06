@@ -2036,3 +2036,38 @@ async function clubKonnectAirtime({
   return response.data;
 }
   
+
+app.get("/api/airtime/networks", requireAuth, async (req, res) => {
+  try {
+    if (!CLUBKONNECT_USER_ID || !CLUBKONNECT_API_KEY) {
+      return res.status(503).json({
+        success: false,
+        message: "ClubKonnect credentials are missing"
+      });
+    }
+
+    const response = await axios.get(
+      "https://www.nellobytesystems.com/APIAirtimeNetworkV2.asp",
+      {
+        params: {
+          UserID: CLUBKONNECT_USER_ID,
+          APIKey: CLUBKONNECT_API_KEY
+        },
+        timeout: 20000
+      }
+    );
+
+    return res.json({
+      success: true,
+      networks: response.data
+    });
+  } catch (error) {
+    console.error("ClubKonnect network check failed:", error.message);
+
+    return res.status(502).json({
+      success: false,
+      message: "Unable to connect to ClubKonnect"
+    });
+  }
+});
+      
