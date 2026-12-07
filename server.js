@@ -1236,3 +1236,167 @@ app.post("/api/wallet/fund", requireAuth, async (req, res) => {
   }
 });
   
+
+// =====================================
+// SECTION 15 — VERIFY PAYSTACK PAYMENT
+// =====================================
+
+app.post("/api/wallet/verify", requireAuth, async (req, res) => {
+  try {
+    const reference =
+      typeof req.body.reference === "string"
+        ? req.body.reference.trim()
+        : "";
+
+    if (!reference || reference.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid payment reference is required"
+      });
+    }
+
+    if (!process.env.PAYSTACK_SECRET_KEY) {
+      return res.status(503).json({
+        success: false,
+        message: "Payment verification is unavailable"
+      });
+    }
+
+    const paymentRef = payments().doc(reference);
+    const paymentSnapshot = await paymentRef.get();
+
+    if (!paymentSnapshot.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "Payment record not found"
+      });
+    }
+
+    const payment = paymentSnapshot.data();
+
+    if (payment.uid !== req.user.uid) {
+      return res.status(403).json({
+        success: false,
+        message: "You cannot verify another customer's payment"
+      });
+    }
+
+    if (payment.status === "success") {
+      return res.json({
+        success: true,
+        message: "This payment has already been credited"
+      });
+    }
+
+    if (payment.status !== "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "This payment cannot be verified"
+      });
+    }
+
+    const response = await axios.get(
+      `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`
+        },
+        timeout: 20000
+      }
+    );
+
+    const result = response.data.data;
+
+    if (
+      !response.data.status ||
+      result.status !== "success" ||
+      result.currency !== "NGN" ||
+      Number(result.amount) !== Number(payment.amountKobo) ||
+      result.reference !== reference
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Payment has not been confirmed"
+      });
+    }
+
+    const userRef = users().doc(req.user.uid);
+    const transactionRef = transactions().doc(reference);
+
+    const credited = await db().runTransaction(async (tx) => {
+      const freshPayment = await tx.get(paymentRef);
+      const freshUser = await tx.get(userRef);
+
+      if (!freshPayment.exists || !freshUser.exists) {
+        throw new Error("Payment or customer record not found");
+      }
+
+      const currentPayment = freshPayment.data();
+      const currentUser = freshUser.data();
+
+      if (currentPayment.uid !== req.user.uid) {
+        throw new Error("Payment ownership could not be verified");
+      }
+
+      if (currentPayment.status === "success") {
+        return false;
+      }
+
+      if (currentPayment.status !== "pending") {
+        throw new Error("Payment is no longer pending");
+      }
+
+      if (currentUser.status !== "active") {
+        throw new Error("Customer account is not active");
+      }
+
+      const oldBalance = Number(currentUser.walletBalance || 0);
+
+      if (!Number.isFinite(oldBalance) || oldBalance < 0) {
+        throw new Error("Customer wallet balance is invalid");
+      }
+
+      const newBalance = oldBalance + Number(payment.amount);
+
+      tx.update(userRef, {
+        walletBalance: newBalance
+      });
+
+      tx.update(paymentRef, {
+        status: "success",
+        verifiedAt: FieldValue.serverTimestamp()
+      });
+
+      tx.set(transactionRef, {
+        uid: req.user.uid,
+        type: "wallet_funding",
+        description: "Wallet funding",
+        amount: Number(payment.amount),
+        status: "success",
+        reference,
+        createdAt: FieldValue.serverTimestamp()
+      });
+
+      return true;
+    });
+
+    return res.json({
+      success: true,
+      message: credited
+        ? "Payment verified and wallet credited successfully"
+        : "This payment has already been credited"
+    });
+
+  } catch (error) {
+    console.error(
+      "Paystack verification error:",
+      error.response?.data || error.message
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not complete payment verification"
+    });
+  }
+});
+        
