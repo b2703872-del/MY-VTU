@@ -785,3 +785,89 @@ app.post("/api/auth/verify-otp", async (req, res) => {
   }
 });
         
+
+// =====================================
+// SECTION 9 — RESEND EMAIL OTP
+// =====================================
+
+app.post("/api/auth/resend-otp", async (req, res) => {
+  try {
+    if (!firebaseConnected) {
+      return res.status(503).json({
+        success: false,
+        message: "Verification service is unavailable"
+      });
+    }
+
+    const email =
+      typeof req.body.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+
+    if (!validEmail(email)) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid email address"
+      });
+    }
+
+    const pendingRef = pendingRegistrations().doc(
+      pendingRegistrationId(email)
+    );
+
+    const snapshot = await pendingRef.get();
+
+    if (!snapshot.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "Registration not found. Please register again."
+      });
+    }
+
+    const pending = snapshot.data();
+
+    if (Date.now() - pending.resendAt < 60000) {
+      return res.status(429).json({
+        success: false,
+        message: "Please wait one minute before requesting another code"
+      });
+    }
+
+    const otp = generateOtp();
+
+    await pendingRef.update({
+      otpHash: hashOtp(email, otp),
+      expiresAt: Date.now() + (5 * 60 * 1000),
+      attempts: 0,
+      resendAt: Date.now()
+    });
+
+    try {
+      await sendOtpEmail(email, otp, pending.fullName);
+    } catch (emailError) {
+      console.error(
+        "Resend email error:",
+        emailError.message
+      );
+
+      return res.status(503).json({
+        success: false,
+        message: "Could not send a new verification email"
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "A new verification code has been sent to your email"
+    });
+
+  } catch (error) {
+    console.error("Resend OTP error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not resend verification code"
+    });
+  }
+});
+      
