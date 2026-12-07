@@ -1685,3 +1685,49 @@ async function refundWallet(reference, reason = "Purchase failed") {
   return result;
     }
                         
+
+// =====================================
+// SECTION 19 — COMPLETE TRANSACTION
+// =====================================
+
+async function completeWalletTransaction(reference, details = {}) {
+  if (typeof reference !== "string" || !reference.trim()) {
+    throw new Error("A valid transaction reference is required");
+  }
+
+  const transactionRef = transactions().doc(reference);
+
+  const result = await db().runTransaction(async (tx) => {
+    const snapshot = await tx.get(transactionRef);
+
+    if (!snapshot.exists) {
+      throw new Error("Transaction not found");
+    }
+
+    const transaction = snapshot.data();
+
+    if (transaction.status === "success") {
+      return {
+        completed: false,
+        message: "Transaction is already completed"
+      };
+    }
+
+    if (transaction.status !== "processing") {
+      throw new Error("Transaction cannot be completed");
+    }
+
+    tx.update(transactionRef, {
+      status: "success",
+      providerReference: details.providerReference || null,
+      completedAt: FieldValue.serverTimestamp()
+    });
+
+    return {
+      completed: true,
+      reference
+    };
+  });
+
+  return result;
+}
