@@ -1010,3 +1010,57 @@ app.get("/api/user/profile", requireAuth, async (req, res) => {
   }
 });
       
+
+// =====================================
+// SECTION 12 — CUSTOMER WALLET BALANCE
+// =====================================
+
+app.get("/api/wallet/balance", requireAuth, async (req, res) => {
+  try {
+    const userSnapshot = await users()
+      .doc(req.user.uid)
+      .get();
+
+    if (!userSnapshot.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer account not found"
+      });
+    }
+
+    const user = userSnapshot.data();
+
+    if (user.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Your account is unavailable"
+      });
+    }
+
+    const balance = Number(user.walletBalance || 0);
+
+    if (!Number.isFinite(balance) || balance < 0) {
+      console.error("Invalid wallet balance for:", req.user.uid);
+
+      return res.status(500).json({
+        success: false,
+        message: "Wallet balance is temporarily unavailable"
+      });
+    }
+
+    return res.json({
+      success: true,
+      currency: "NGN",
+      balance
+    });
+
+  } catch (error) {
+    console.error("Wallet balance error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not load wallet balance"
+    });
+  }
+});
+        
