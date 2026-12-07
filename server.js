@@ -457,3 +457,164 @@ app.post("/api/auth/logout", requireAuth, async (req, res) => {
   }
 });
                                   
+
+// =====================================
+// SECTION 7 — CUSTOMER REGISTRATION
+// =====================================
+
+function pendingRegistrationId(email) {
+  return crypto
+    .createHash("sha256")
+    .update(email.trim().toLowerCase())
+    .digest("hex");
+}
+
+// =====================================
+// REGISTER CUSTOMER AND SEND EMAIL OTP
+// =====================================
+
+app.post("/api/auth/register", async (req, res) => {
+  try {
+    if (!firebaseConnected) {
+      return res.status(503).json({
+        success: false,
+        message: "Registration service is unavailable"
+      });
+    }
+
+    const {
+      fullName,
+      email,
+      phoneNumber,
+      password,
+      confirmPassword,
+      referralCode
+    } = req.body;
+
+    const cleanName =
+      typeof fullName === "string" ? fullName.trim() : "";
+
+    const cleanEmail =
+      typeof email === "string"
+        ? email.trim().toLowerCase()
+        : "";
+
+    const cleanPhone = normalizePhone(phoneNumber);
+
+    if (
+      cleanName.length < 2 ||
+      cleanName.length > 80 ||
+      !validEmail(cleanEmail) ||
+      !cleanPhone ||
+      typeof password !== "string" ||
+      password.length < 8 ||
+      password.length > 72
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide valid registration details"
+      });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Passwords do not match"
+      });
+    }
+
+    const emailCheck = await users()
+      .where("email", "==", cleanEmail)
+      .limit(1)
+      .get();
+
+    if (!emailCheck.empty) {
+      return res.status(409).json({
+        success: false,
+        message: "This email is already registered"
+      });
+    }
+
+    const phoneCheck = await users()
+      .where("phoneNumber", "==", cleanPhone)
+      .limit(1)
+      .get();
+
+    if (!phoneCheck.empty) {
+      return res.status(409).json({
+        success: false,
+        message: "This phone number is already registered"
+      });
+    }
+
+    const pendingRef = pendingRegistrations().doc(
+      pendingRegistrationId(cleanEmail)
+    );
+
+    const existingPending = await pendingRef.get();
+
+    if (existingPending.exists) {
+      const pending = existingPending.data();
+
+      if (
+        pending.resendAt &&
+        Date.now() - pending.resendAt < 60000
+      ) {
+        return res.status(429).json({
+          success: false,
+          message: "Please wait one minute before requesting another code"
+        });
+      }
+    }
+
+    const otp = generateOtp();
+    const otpHash = hashOtp(cleanEmail, otp);
+    const passwordHash = await hashPassword(password);
+
+    await pendingRef.set({
+      fullName: cleanName,
+      email: cleanEmail,
+      phoneNumber: cleanPhone,
+      passwordHash,
+      otpHash,
+      referralCode:
+        typeof referralCode === "string"
+          ? referralCode.trim().toUpperCase()
+          : "",
+      expiresAt: Date.now() + (5 * 60 * 1000),
+      attempts: 0,
+      resendAt: Date.now(),
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    try {
+      await sendOtpEmail(cleanEmail, otp, cleanName);
+    } catch (emailError) {
+      await pendingRef.delete();
+
+      console.error(
+        "Registration email error:",
+        emailError.message
+      );
+
+      return res.status(503).json({
+        success: false,
+        message: "We could not send your verification email. Please try again later."
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "A verification code has been sent to your email"
+    });
+
+  } catch (error) {
+    console.error("Registration error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Registration could not be started"
+    });
+  }
+});
+      
