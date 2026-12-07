@@ -618,3 +618,170 @@ app.post("/api/auth/register", async (req, res) => {
   }
 });
       
+
+// =====================================
+// SECTION 8 — VERIFY EMAIL AND CREATE ACCOUNT
+// =====================================
+
+app.post("/api/auth/verify-otp", async (req, res) => {
+  let createdUid = null;
+
+  try {
+    if (!firebaseConnected) {
+      return res.status(503).json({
+        success: false,
+        message: "Verification service is unavailable"
+      });
+    }
+
+    const email =
+      typeof req.body.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+
+    const otp =
+      typeof req.body.otp === "string"
+        ? req.body.otp.trim()
+        : "";
+
+    if (!validEmail(email) || !/^\d{6}$/.test(otp)) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter your email and valid six-digit code"
+      });
+    }
+
+    const pendingRef = pendingRegistrations().doc(
+      pendingRegistrationId(email)
+    );
+
+    const pendingSnapshot = await pendingRef.get();
+
+    if (!pendingSnapshot.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "Registration not found. Please register again."
+      });
+    }
+
+    const pending = pendingSnapshot.data();
+
+    if (Date.now() > pending.expiresAt) {
+      await pendingRef.delete();
+
+      return res.status(400).json({
+        success: false,
+        message: "Your verification code has expired. Please register again."
+      });
+    }
+
+    if (pending.attempts >= 5) {
+      await pendingRef.delete();
+
+      return res.status(429).json({
+        success: false,
+        message: "Too many incorrect attempts. Please register again."
+      });
+    }
+
+    const submittedHash = hashOtp(email, otp);
+
+    if (!safeCompare(pending.otpHash, submittedHash)) {
+      const attempts = pending.attempts + 1;
+
+      if (attempts >= 5) {
+        await pendingRef.delete();
+      } else {
+        await pendingRef.update({ attempts });
+      }
+
+      return res.status(400).json({
+        success: false,
+        message: "Incorrect verification code"
+      });
+    }
+
+    const emailCheck = await users()
+      .where("email", "==", email)
+      .limit(1)
+      .get();
+
+    const phoneCheck = await users()
+      .where("phoneNumber", "==", pending.phoneNumber)
+      .limit(1)
+      .get();
+
+    if (!emailCheck.empty || !phoneCheck.empty) {
+      await pendingRef.delete();
+
+      return res.status(409).json({
+        success: false,
+        message: "This email or phone number is already registered"
+      });
+    }
+
+    const newUser = await auth().createUser({
+      email: pending.email,
+      phoneNumber: pending.phoneNumber,
+      displayName: pending.fullName,
+      emailVerified: true,
+      disabled: false
+    });
+
+    createdUid = newUser.uid;
+
+    const referralCode = makeReferralCode();
+
+    await users().doc(createdUid).set({
+      uid: createdUid,
+      fullName: pending.fullName,
+      email: pending.email,
+      phoneNumber: pending.phoneNumber,
+      passwordHash: pending.passwordHash,
+      referralCode,
+      referredBy: pending.referralCode || null,
+      walletBalance: 0,
+      status: "active",
+      emailVerified: true,
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    const token = await createSession(createdUid);
+
+    await pendingRef.delete();
+
+    return res.status(201).json({
+      success: true,
+      message: "Your My VTU account has been created successfully",
+      token,
+      user: {
+        uid: createdUid,
+        fullName: pending.fullName,
+        email: pending.email,
+        phoneNumber: pending.phoneNumber,
+        referralCode
+      }
+    });
+
+  } catch (error) {
+    console.error("OTP verification error:", error.message);
+
+    if (createdUid) {
+      try {
+        await users().doc(createdUid).delete();
+        await auth().deleteUser(createdUid);
+      } catch (cleanupError) {
+        console.error(
+          "Account cleanup error:",
+          cleanupError.message
+        );
+      }
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Account verification could not be completed"
+    });
+  }
+});
+        
