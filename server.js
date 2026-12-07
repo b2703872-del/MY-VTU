@@ -1064,3 +1064,57 @@ app.get("/api/wallet/balance", requireAuth, async (req, res) => {
   }
 });
         
+
+// =====================================
+// SECTION 13 — CUSTOMER TRANSACTION HISTORY
+// =====================================
+
+app.get("/api/transactions", requireAuth, async (req, res) => {
+  try {
+    const snapshot = await transactions()
+      .where("uid", "==", req.user.uid)
+      .limit(50)
+      .get();
+
+    const records = snapshot.docs.map(doc => {
+      const transaction = doc.data();
+
+      return {
+        id: doc.id,
+        type: transaction.type || "transaction",
+        description: transaction.description || "",
+        amount: Number(transaction.amount || 0),
+        status: transaction.status || "pending",
+        reference: transaction.reference || "",
+        createdAt: transaction.createdAt || null
+      };
+    });
+
+    records.sort((a, b) => {
+      const timeA = a.createdAt?.toMillis
+        ? a.createdAt.toMillis()
+        : 0;
+
+      const timeB = b.createdAt?.toMillis
+        ? b.createdAt.toMillis()
+        : 0;
+
+      return timeB - timeA;
+    });
+
+    return res.json({
+      success: true,
+      count: records.length,
+      transactions: records
+    });
+
+  } catch (error) {
+    console.error("Transaction history error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not load transaction history"
+    });
+  }
+});
+    
