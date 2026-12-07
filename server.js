@@ -1118,3 +1118,121 @@ app.get("/api/transactions", requireAuth, async (req, res) => {
   }
 });
     
+
+// =====================================
+// SECTION 14 — PAYSTACK FUNDING
+// =====================================
+
+app.post("/api/wallet/fund", requireAuth, async (req, res) => {
+  try {
+    const amount = Number(req.body.amount);
+
+    if (
+      !Number.isFinite(amount) ||
+      !Number.isInteger(amount) ||
+      amount < 500 ||
+      amount > 500000
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Funding amount must be between ₦500 and ₦500,000"
+      });
+    }
+
+    if (!process.env.PAYSTACK_SECRET_KEY) {
+      return res.status(503).json({
+        success: false,
+        message: "Wallet funding is temporarily unavailable"
+      });
+    }
+
+    const userSnapshot = await users()
+      .doc(req.user.uid)
+      .get();
+
+    if (!userSnapshot.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer account not found"
+      });
+    }
+
+    const user = userSnapshot.data();
+
+    if (user.status !== "active" || !user.emailVerified) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account cannot make payments"
+      });
+    }
+
+    const reference =
+      "MYVTU_" + crypto.randomBytes(16).toString("hex");
+
+    const callbackUrl = process.env.APP_BASE_URL
+      ? process.env.APP_BASE_URL.replace(/\/+$/, "") + "/payment-callback.html"
+      : undefined;
+
+    const paymentData = {
+      email: user.email,
+      amount: amount * 100,
+      reference,
+      metadata: {
+        uid: req.user.uid,
+        purpose: "wallet_funding",
+        amountNaira: amount
+      }
+    };
+
+    if (callbackUrl) {
+      paymentData.callback_url = callbackUrl;
+    }
+
+    const response = await axios.post(
+      "https://api.paystack.co/transaction/initialize",
+      paymentData,
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+          "Content-Type": "application/json"
+        },
+        timeout: 20000
+      }
+    );
+
+    if (
+      !response.data.status ||
+      !response.data.data.authorization_url
+    ) {
+      throw new Error("Paystack did not return a payment link");
+    }
+
+    await payments().doc(reference).set({
+      uid: req.user.uid,
+      reference,
+      amount,
+      amountKobo: amount * 100,
+      status: "pending",
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    return res.json({
+      success: true,
+      message: "Payment initialized",
+      reference,
+      authorizationUrl: response.data.data.authorization_url
+    });
+
+  } catch (error) {
+    console.error(
+      "Wallet funding initialization error:",
+      error.response?.data || error.message
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not initialize wallet funding"
+    });
+  }
+});
+  
