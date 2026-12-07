@@ -1731,3 +1731,127 @@ async function completeWalletTransaction(reference, details = {}) {
 
   return result;
 }
+
+// =====================================
+// SECTION 20 — DATA REFERRAL REWARD
+// =====================================
+
+async function rewardDataReferrer(reference) {
+  if (typeof reference !== "string" || !reference.trim()) {
+    throw new Error("A valid transaction reference is required");
+  }
+
+  const purchaseRef = transactions().doc(reference);
+  const rewardTransactionRef = transactions().doc();
+
+  return db().runTransaction(async (tx) => {
+    const purchaseSnapshot = await tx.get(purchaseRef);
+
+    if (!purchaseSnapshot.exists) {
+      throw new Error("Data purchase transaction not found");
+    }
+
+    const purchase = purchaseSnapshot.data();
+
+    if (
+      purchase.status !== "success" ||
+      purchase.type !== "data"
+    ) {
+      throw new Error("Referral reward requires a successful data purchase");
+    }
+
+    if (purchase.referralRewarded === true) {
+      return {
+        rewarded: false,
+        message: "Referral reward has already been processed"
+      };
+    }
+
+    const purchaserRef = users().doc(purchase.uid);
+    const purchaserSnapshot = await tx.get(purchaserRef);
+
+    if (!purchaserSnapshot.exists) {
+      throw new Error("Purchasing customer not found");
+    }
+
+    const referredBy = purchaserSnapshot.data().referredBy;
+
+    if (!referredBy) {
+      tx.update(purchaseRef, {
+        referralRewarded: true
+      });
+
+      return {
+        rewarded: false,
+        message: "Customer was not referred"
+      };
+    }
+
+    const referrerQuery = users()
+      .where("referralCode", "==", referredBy)
+      .limit(1);
+
+    const referrerSnapshot = await tx.get(referrerQuery);
+
+    if (referrerSnapshot.empty) {
+      tx.update(purchaseRef, {
+        referralRewarded: true
+      });
+
+      return {
+        rewarded: false,
+        message: "Referrer account was not found"
+      };
+    }
+
+    const referrerDoc = referrerSnapshot.docs[0];
+    const referrer = referrerDoc.data();
+
+    if (
+      referrerDoc.id === purchase.uid ||
+      referrer.status !== "active"
+    ) {
+      tx.update(purchaseRef, {
+        referralRewarded: true
+      });
+
+      return {
+        rewarded: false,
+        message: "Referral reward is not eligible"
+      };
+    }
+
+    const balance = Number(referrer.walletBalance || 0);
+
+    if (!Number.isFinite(balance) || balance < 0) {
+      throw new Error("Referrer wallet balance is invalid");
+    }
+
+    tx.update(referrerDoc.ref, {
+      walletBalance: balance + 10
+    });
+
+    tx.update(purchaseRef, {
+      referralRewarded: true,
+      referralRewardAmount: 10,
+      referralRewardedAt: FieldValue.serverTimestamp()
+    });
+
+    tx.set(rewardTransactionRef, {
+      uid: referrerDoc.id,
+      type: "referral_reward",
+      description: "Successful data purchase referral reward",
+      amount: 10,
+      status: "success",
+      reference: rewardTransactionRef.id,
+      relatedPurchase: reference,
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    return {
+      rewarded: true,
+      amount: 10
+    };
+  });
+                                           }
+        
