@@ -107,3 +107,236 @@ const pendingRegistrations = () =>
 const adminLogs = () => db().collection("adminLogs");
 
 const FieldValue = admin.firestore.FieldValue;
+
+ // =====================================
+ // SECTION 3 — GENERAL SECURITY HELPERS
+ // =====================================
+
+function normalizePhone(phone) {
+  if (typeof phone !== "string") return null;
+
+  const value = phone.replace(/[\s-]/g, "");
+
+  if (/^\+234[789][01]\d{8}$/.test(value)) {
+    return value;
+  }
+
+  if (/^0[789][01]\d{8}$/.test(value)) {
+    return "+234" + value.substring(1);
+  }
+
+  return null;
+}
+
+// =====================================
+// EMAIL VALIDATION
+// =====================================
+
+function validEmail(email) {
+  if (typeof email !== "string") return false;
+
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+    email.trim().toLowerCase()
+  );
+}
+
+// =====================================
+// PASSWORD HASHING
+// =====================================
+
+async function hashPassword(password) {
+  return bcrypt.hash(password, 12);
+}
+
+async function verifyPassword(password, hash) {
+  if (!hash) return false;
+
+  return bcrypt.compare(password, hash);
+}
+
+// =====================================
+// OTP SECURITY
+// =====================================
+
+function generateOtp() {
+  return crypto.randomInt(100000, 1000000).toString();
+}
+
+function hashOtp(email, otp) {
+  const secret =
+    process.env.OTP_SECRET ||
+    process.env.SESSION_SECRET;
+
+  if (!secret) {
+    throw new Error("OTP security secret is not configured");
+  }
+
+  return crypto
+    .createHmac("sha256", secret)
+    .update(email.trim().toLowerCase() + ":" + otp)
+    .digest("hex");
+}
+
+// =====================================
+// SECURE STRING COMPARISON
+// =====================================
+
+function safeCompare(first, second) {
+  const a = Buffer.from(String(first || ""));
+  const b = Buffer.from(String(second || ""));
+
+  if (a.length !== b.length) return false;
+
+  return crypto.timingSafeEqual(a, b);
+}
+
+// =====================================
+// REFERRAL CODE GENERATOR
+// =====================================
+
+function makeReferralCode() {
+  return "MYVTU" +
+    crypto.randomBytes(4).toString("hex").toUpperCase();
+}
+
+// =====================================
+// ADMIN ACTIVITY LOG
+// =====================================
+
+async function writeAdminLog(uid, action, details = {}) {
+  await adminLogs().add({
+    adminUid: uid,
+    action,
+    details,
+    createdAt: FieldValue.serverTimestamp()
+  });
+  }
+      
+ // =====================================
+ // SECTION 4 — EMAIL OTP SERVICE
+ // =====================================
+
+const emailTransporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_APP_PASSWORD
+  }
+});
+
+// =====================================
+// SEND REGISTRATION OTP
+// =====================================
+
+async function sendOtpEmail(email, otp, fullName) {
+  if (
+    !process.env.GMAIL_USER ||
+    !process.env.GMAIL_APP_PASSWORD
+  ) {
+    throw new Error("Gmail email service is not configured");
+  }
+
+  return emailTransporter.sendMail({
+    from: `"My VTU" <${process.env.GMAIL_USER}>`,
+    to: email,
+    subject: "Verify your My VTU account",
+    text:
+      `Hello ${fullName},\n\n` +
+      `Your My VTU verification code is ${otp}.\n\n` +
+      `This code expires in 5 minutes. ` +
+      `Do not share it with anyone.\n\n` +
+      `Thank you,\nMy VTU Team`,
+    html: `
+      <div style="font-family:Arial,sans-serif;max-width:500px;margin:auto;padding:25px;color:#222">
+        <h2 style="color:#0759db">My VTU</h2>
+        <p>Hello ${String(fullName).replace(/[&<>"']/g, "")},</p>
+        <p>Your email verification code is:</p>
+        <h1 style="letter-spacing:8px;color:#0759db">${otp}</h1>
+        <p>This code expires in 5 minutes.</p>
+        <p>Do not share this code with anyone.</p>
+        <p>Thank you,<br>My VTU Team</p>
+      </div>
+    `
+  });
+}
+  
+ // =====================================
+ // SECTION 5 — AUTHENTICATION MIDDLEWARE
+ // =====================================
+
+async function requireAuth(req, res, next) {
+  try {
+    if (!firebaseConnected) {
+      return res.status(503).json({
+        success: false,
+        message: "Authentication service is unavailable"
+      });
+    }
+
+    const header = req.headers.authorization || "";
+
+    if (!header.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Please log in first"
+      });
+    }
+
+    const token = header.substring(7);
+
+    req.user = await auth().verifyIdToken(token, true);
+
+    next();
+
+  } catch (error) {
+    console.error("Authentication error:", error.message);
+
+    return res.status(401).json({
+      success: false,
+      message: "Your session is invalid or expired. Please log in again."
+    });
+  }
+}
+
+// =====================================
+// SECTION 5 — SERVER HEALTH
+// =====================================
+
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    service: "My VTU",
+    status: "online"
+  });
+});
+
+app.get("/api/health", async (req, res) => {
+  try {
+    if (!firebaseConnected) {
+      return res.status(503).json({
+        success: false,
+        server: "online",
+        firebase: false
+      });
+    }
+
+    await db().collection("_health_check").limit(1).get();
+
+    return res.json({
+      success: true,
+      service: "My VTU",
+      server: "online",
+      firebase: "connected"
+    });
+
+  } catch (error) {
+    console.error("Health check error:", error.message);
+
+    return res.status(503).json({
+      success: false,
+      server: "online",
+      firebase: "unavailable"
+    });
+  }
+});
+                             
