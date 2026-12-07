@@ -871,3 +871,91 @@ app.post("/api/auth/resend-otp", async (req, res) => {
   }
 });
       
+
+// =====================================
+// SECTION 10 — CUSTOMER LOGIN
+// =====================================
+
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    if (!firebaseConnected) {
+      return res.status(503).json({
+        success: false,
+        message: "Login service is unavailable"
+      });
+    }
+
+    const phoneNumber = normalizePhone(req.body.phoneNumber);
+    const password = req.body.password;
+
+    if (
+      !phoneNumber ||
+      typeof password !== "string" ||
+      password.length < 1 ||
+      password.length > 72
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid phone number and password"
+      });
+    }
+
+    const snapshot = await users()
+      .where("phoneNumber", "==", phoneNumber)
+      .limit(1)
+      .get();
+
+    if (snapshot.empty) {
+      return res.status(401).json({
+        success: false,
+        message: "Incorrect phone number or password"
+      });
+    }
+
+    const userDoc = snapshot.docs[0];
+    const user = userDoc.data();
+
+    if (user.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Your account is currently unavailable. Please contact support."
+      });
+    }
+
+    const passwordCorrect = await verifyPassword(
+      password,
+      user.passwordHash
+    );
+
+    if (!passwordCorrect) {
+      return res.status(401).json({
+        success: false,
+        message: "Incorrect phone number or password"
+      });
+    }
+
+    const token = await createSession(userDoc.id);
+
+    return res.json({
+      success: true,
+      message: "Login successful",
+      token,
+      user: {
+        uid: userDoc.id,
+        fullName: user.fullName,
+        email: user.email,
+        phoneNumber: user.phoneNumber,
+        referralCode: user.referralCode
+      }
+    });
+
+  } catch (error) {
+    console.error("Login error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Login could not be completed"
+    });
+  }
+});
+      
