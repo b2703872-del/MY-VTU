@@ -1547,3 +1547,69 @@ app.post("/api/paystack/webhook", async (req, res) => {
   }
 });
       
+
+// =====================================
+// SECTION 17 — SECURE WALLET DEBIT HELPER
+// =====================================
+
+async function debitWallet(uid, amount, details = {}) {
+  if (
+    typeof uid !== "string" ||
+    !Number.isInteger(amount) ||
+    amount <= 0
+  ) {
+    throw new Error("Invalid wallet debit request");
+  }
+
+  const userRef = users().doc(uid);
+  const transactionRef = transactions().doc();
+
+  const result = await db().runTransaction(async (tx) => {
+    const userSnapshot = await tx.get(userRef);
+
+    if (!userSnapshot.exists) {
+      throw new Error("Customer account not found");
+    }
+
+    const user = userSnapshot.data();
+
+    if (user.status !== "active") {
+      throw new Error("Customer account is not active");
+    }
+
+    const balance = Number(user.walletBalance || 0);
+
+    if (!Number.isFinite(balance) || balance < 0) {
+      throw new Error("Invalid wallet balance");
+    }
+
+    if (balance < amount) {
+      throw new Error("Insufficient wallet balance");
+    }
+
+    const newBalance = balance - amount;
+
+    tx.update(userRef, {
+      walletBalance: newBalance
+    });
+
+    tx.set(transactionRef, {
+      uid,
+      type: details.type || "purchase",
+      description: details.description || "Service purchase",
+      amount: -amount,
+      status: "processing",
+      reference: transactionRef.id,
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    return {
+      reference: transactionRef.id,
+      previousBalance: balance,
+      newBalance
+    };
+  });
+
+  return result;
+}
+  
