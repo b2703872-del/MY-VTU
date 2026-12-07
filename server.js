@@ -1855,3 +1855,21 @@ async function rewardDataReferrer(reference) {
   });
                                            }
         
+
+// =====================================
+// SECTION 21 — SERVER STARTUP
+// =====================================
+
+// Vercel uses this exported Express application.
+module.exports = app;
+
+// Allow local testing when running with Node.js.
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+
+  app.listen(PORT, () => {
+    console.log(
+      `My VTU server is running on port ${PORT}`
+    );
+  });
+}
