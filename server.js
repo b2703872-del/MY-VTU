@@ -1400,3 +1400,150 @@ app.post("/api/wallet/verify", requireAuth, async (req, res) => {
   }
 });
         
+
+// =====================================
+// SECTION 16 — PAYSTACK WEBHOOK
+// =====================================
+
+app.post("/api/paystack/webhook", async (req, res) => {
+  try {
+    const secret = process.env.PAYSTACK_SECRET_KEY;
+
+    if (!secret) {
+      return res.sendStatus(503);
+    }
+
+    const signature = req.headers["x-paystack-signature"];
+
+    if (typeof signature !== "string") {
+      return res.sendStatus(401);
+    }
+
+    const expectedSignature = crypto
+      .createHmac("sha512", secret)
+      .update(req.rawBody)
+      .digest("hex");
+
+    if (!safeCompare(signature, expectedSignature)) {
+      return res.sendStatus(401);
+    }
+
+    const event = req.body;
+
+    if (
+      event.event !== "charge.success" ||
+      !event.data ||
+      !event.data.reference
+    ) {
+      return res.sendStatus(200);
+    }
+
+    const reference = String(event.data.reference);
+
+    const paymentRef = payments().doc(reference);
+    const paymentSnapshot = await paymentRef.get();
+
+    if (!paymentSnapshot.exists) {
+      return res.sendStatus(200);
+    }
+
+    const payment = paymentSnapshot.data();
+
+    if (payment.status === "success") {
+      return res.sendStatus(200);
+    }
+
+    if (
+      payment.status !== "pending" ||
+      event.data.status !== "success" ||
+      event.data.currency !== "NGN" ||
+      Number(event.data.amount) !== Number(payment.amountKobo)
+    ) {
+      return res.sendStatus(200);
+    }
+
+    const verifyResponse = await axios.get(
+      `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${secret}`
+        },
+        timeout: 20000
+      }
+    );
+
+    const verified = verifyResponse.data.data;
+
+    if (
+      !verifyResponse.data.status ||
+      verified.status !== "success" ||
+      verified.reference !== reference ||
+      verified.currency !== "NGN" ||
+      Number(verified.amount) !== Number(payment.amountKobo)
+    ) {
+      return res.sendStatus(200);
+    }
+
+    const userRef = users().doc(payment.uid);
+    const transactionRef = transactions().doc(reference);
+
+    await db().runTransaction(async (tx) => {
+      const freshPayment = await tx.get(paymentRef);
+      const freshUser = await tx.get(userRef);
+
+      if (!freshPayment.exists || !freshUser.exists) {
+        throw new Error("Payment or customer record not found");
+      }
+
+      const currentPayment = freshPayment.data();
+      const currentUser = freshUser.data();
+
+      if (currentPayment.status === "success") {
+        return;
+      }
+
+      if (
+        currentPayment.status !== "pending" ||
+        currentUser.status !== "active"
+      ) {
+        throw new Error("Payment or account is not eligible");
+      }
+
+      const oldBalance = Number(currentUser.walletBalance || 0);
+
+      if (!Number.isFinite(oldBalance) || oldBalance < 0) {
+        throw new Error("Invalid wallet balance");
+      }
+
+      tx.update(userRef, {
+        walletBalance: oldBalance + Number(payment.amount)
+      });
+
+      tx.update(paymentRef, {
+        status: "success",
+        verifiedAt: FieldValue.serverTimestamp()
+      });
+
+      tx.set(transactionRef, {
+        uid: payment.uid,
+        type: "wallet_funding",
+        description: "Wallet funding",
+        amount: Number(payment.amount),
+        status: "success",
+        reference,
+        createdAt: FieldValue.serverTimestamp()
+      });
+    });
+
+    return res.sendStatus(200);
+
+  } catch (error) {
+    console.error(
+      "Paystack webhook error:",
+      error.response?.data || error.message
+    );
+
+    return res.sendStatus(500);
+  }
+});
+      
