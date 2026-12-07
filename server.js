@@ -1613,3 +1613,75 @@ async function debitWallet(uid, amount, details = {}) {
   return result;
 }
   
+
+// =====================================
+// SECTION 18 — SECURE WALLET REFUND HELPER
+// =====================================
+
+async function refundWallet(reference, reason = "Purchase failed") {
+  if (typeof reference !== "string" || !reference.trim()) {
+    throw new Error("A valid transaction reference is required");
+  }
+
+  const transactionRef = transactions().doc(reference);
+
+  const result = await db().runTransaction(async (tx) => {
+    const transactionSnapshot = await tx.get(transactionRef);
+
+    if (!transactionSnapshot.exists) {
+      throw new Error("Original transaction not found");
+    }
+
+    const transaction = transactionSnapshot.data();
+
+    if (transaction.status === "refunded") {
+      return {
+        refunded: false,
+        message: "This transaction has already been refunded"
+      };
+    }
+
+    if (
+      transaction.status !== "processing" ||
+      !Number.isInteger(Math.abs(transaction.amount)) ||
+      transaction.amount >= 0
+    ) {
+      throw new Error("This transaction cannot be refunded");
+    }
+
+    const uid = transaction.uid;
+    const refundAmount = Math.abs(transaction.amount);
+    const userRef = users().doc(uid);
+
+    const userSnapshot = await tx.get(userRef);
+
+    if (!userSnapshot.exists) {
+      throw new Error("Customer account not found");
+    }
+
+    const user = userSnapshot.data();
+    const balance = Number(user.walletBalance || 0);
+
+    if (!Number.isFinite(balance) || balance < 0) {
+      throw new Error("Invalid wallet balance");
+    }
+
+    tx.update(userRef, {
+      walletBalance: balance + refundAmount
+    });
+
+    tx.update(transactionRef, {
+      status: "refunded",
+      refundReason: String(reason).slice(0, 200),
+      refundedAt: FieldValue.serverTimestamp()
+    });
+
+    return {
+      refunded: true,
+      amount: refundAmount
+    };
+  });
+
+  return result;
+    }
+                        
