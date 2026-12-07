@@ -340,3 +340,65 @@ app.get("/api/health", async (req, res) => {
   }
 });
                              
+
+async function requireAuth(req, res, next) {
+  try {
+    if (!firebaseConnected) {
+      return res.status(503).json({
+        success: false,
+        message: "Authentication service unavailable"
+      });
+    }
+
+    const header = req.headers.authorization || "";
+
+    if (!header.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Please log in first"
+      });
+    }
+
+    const token = header.substring(7);
+    const tokenHash = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    const snapshot = await db()
+      .collection("sessions")
+      .doc(tokenHash)
+      .get();
+
+    if (!snapshot.exists) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired session"
+      });
+    }
+
+    const session = snapshot.data();
+
+    if (session.expiresAt <= Date.now()) {
+      await snapshot.ref.delete();
+
+      return res.status(401).json({
+        success: false,
+        message: "Your session has expired. Please log in again."
+      });
+    }
+
+    req.user = { uid: session.uid };
+
+    next();
+
+  } catch (error) {
+    console.error("Session verification error:", error.message);
+
+    return res.status(401).json({
+      success: false,
+      message: "Session verification failed"
+    });
+  }
+  }
+        
