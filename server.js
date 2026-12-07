@@ -402,3 +402,58 @@ async function requireAuth(req, res, next) {
   }
   }
         
+
+ // =====================================
+ // SECTION 6 — SECURE SESSION SYSTEM
+ // =====================================
+
+async function createSession(uid) {
+  const token = crypto.randomBytes(32).toString("hex");
+
+  const tokenHash = crypto
+    .createHash("sha256")
+    .update(token)
+    .digest("hex");
+
+  const expiresAt = Date.now() + (30 * 24 * 60 * 60 * 1000);
+
+  await sessions().doc(tokenHash).set({
+    uid,
+    expiresAt,
+    createdAt: FieldValue.serverTimestamp()
+  });
+
+  return token;
+}
+
+// =====================================
+// LOG OUT CUSTOMER
+// =====================================
+
+app.post("/api/auth/logout", requireAuth, async (req, res) => {
+  try {
+    const header = req.headers.authorization || "";
+    const token = header.substring(7);
+
+    const tokenHash = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    await sessions().doc(tokenHash).delete();
+
+    return res.json({
+      success: true,
+      message: "You have logged out successfully"
+    });
+
+  } catch (error) {
+    console.error("Logout error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not log out"
+    });
+  }
+});
+                                  
