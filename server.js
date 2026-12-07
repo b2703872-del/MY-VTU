@@ -959,3 +959,54 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
       
+
+// =====================================
+// SECTION 11 — CUSTOMER PROFILE
+// =====================================
+
+app.get("/api/user/profile", requireAuth, async (req, res) => {
+  try {
+    const userSnapshot = await users()
+      .doc(req.user.uid)
+      .get();
+
+    if (!userSnapshot.exists) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer account not found"
+      });
+    }
+
+    const user = userSnapshot.data();
+
+    if (user.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Your account is unavailable"
+      });
+    }
+
+    return res.json({
+      success: true,
+      user: {
+        uid: userSnapshot.id,
+        fullName: user.fullName,
+        email: user.email,
+        phoneNumber: user.phoneNumber,
+        referralCode: user.referralCode,
+        emailVerified: user.emailVerified,
+        status: user.status,
+        createdAt: user.createdAt || null
+      }
+    });
+
+  } catch (error) {
+    console.error("Profile error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not load your profile"
+    });
+  }
+});
+      
