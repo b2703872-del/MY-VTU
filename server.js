@@ -30,6 +30,7 @@ app.use(express.urlencoded({
   limit: "20kb"
 }));
 
+app.use(express.static(__dirname));
 // =====================================
 // SERVER INFORMATION
 // =====================================
