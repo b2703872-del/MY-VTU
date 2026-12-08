@@ -304,11 +304,7 @@ async function requireAuth(req, res, next) {
 // =====================================
 
 app.get("/", (req, res) => {
-  res.json({
-    success: true,
-    service: "My VTU",
-    status: "online"
-  });
+  res.sendFile(path.join(__dirname, "register.html"));
 });
 
 app.get("/api/health", async (req, res) => {
