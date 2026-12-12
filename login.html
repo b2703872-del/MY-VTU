@@ -8,116 +8,160 @@
 <title>Login - My VTU</title>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-
-body{
-  font-family:Arial,sans-serif;
-  background:#f3f6fc;
-  color:#172033;
-  min-height:100vh;
-  padding:25px 15px;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-.container{
-  max-width:420px;
-  margin:45px auto;
-  background:#fff;
-  padding:28px 22px;
-  border-radius:16px;
-  box-shadow:0 5px 25px rgba(0,0,0,.07);
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fc;
+    color: #172033;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
 }
 
-.logo{
-  text-align:center;
-  color:#0759db;
-  font-size:29px;
-  font-weight:bold;
-  margin-bottom:8px;
+.container {
+    width: 100%;
+    max-width: 430px;
+    background: #fff;
+    padding: 30px 24px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
 }
 
-.subtitle{
-  text-align:center;
-  color:#687386;
-  font-size:14px;
-  margin-bottom:28px;
+.logo {
+    text-align: center;
+    color: #0759db;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 8px;
 }
 
-h2{
-  text-align:center;
-  margin-bottom:24px;
-  font-size:22px;
+.subtitle {
+    text-align: center;
+    color: #667085;
+    font-size: 14px;
+    margin-bottom: 25px;
 }
 
-.field{margin-bottom:18px}
-
-label{
-  display:block;
-  font-size:14px;
-  font-weight:bold;
-  margin-bottom:8px;
+h2 {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 22px;
 }
 
-input{
-  width:100%;
-  padding:15px;
-  border:1px solid #d9e0eb;
-  border-radius:9px;
-  font-size:15px;
-  outline:none;
+.field {
+    margin-bottom: 18px;
 }
 
-input:focus{
-  border-color:#0759db;
-  box-shadow:0 0 0 2px rgba(7,89,219,.10);
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 7px;
 }
 
-button{
-  width:100%;
-  padding:15px;
-  border:0;
-  border-radius:9px;
-  background:linear-gradient(135deg,#0759db,#0645ae);
-  color:#fff;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer;
-  margin-top:8px;
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d6dce8;
+    border-radius: 9px;
+    outline: none;
+    font-size: 15px;
 }
 
-button:disabled{opacity:.6}
-
-.message{
-  display:none;
-  padding:12px;
-  margin-bottom:17px;
-  border-radius:8px;
-  font-size:14px;
-  line-height:1.5;
+input:focus {
+    border-color: #0759db;
+    box-shadow: 0 0 0 2px rgba(7,89,219,0.10);
 }
 
-.error{
-  display:block;
-  color:#a32121;
-  background:#fff0f0;
+.password-wrap {
+    position: relative;
 }
 
-.success{
-  display:block;
-  color:#0759a8;
-  background:#edf5ff;
+.password-wrap input {
+    padding-right: 65px;
 }
 
-.footer{
-  text-align:center;
-  margin-top:24px;
-  font-size:14px;
-  color:#687386;
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #0759db;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 8px;
+    cursor: pointer;
 }
 
-a{
-  color:#0759db;
-  text-decoration:none;
-  font-weight:bold;
+.forgot {
+    display: block;
+    text-align: right;
+    color: #0759db;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    margin-top: -7px;
+    margin-bottom: 20px;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0759db, #0755c9);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #c62828;
+}
+
+.message.success {
+    display: block;
+    background: #eaf7ef;
+    color: #16743b;
+}
+
+.bottom-text {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 14px;
+    color: #667085;
+}
+
+.bottom-text a {
+    color: #0759db;
+    font-weight: bold;
+    text-decoration: none;
 }
 </style>
 </head>
@@ -126,129 +170,135 @@ a{
 
 <div class="container">
 
-  <div class="logo">My VTU</div>
-  <div class="subtitle">Welcome back to My VTU</div>
+    <div class="logo">My VTU</div>
+    <p class="subtitle">Welcome back! Login to your account</p>
 
-  <h2>Login to Your Account</h2>
+    <h2>Login</h2>
 
-  <div id="message" class="message" role="alert"></div>
+    <div id="message" class="message"></div>
 
-  <form id="loginForm">
+    <form id="loginForm">
 
-    <div class="field">
-      <label for="phone">Phone Number</label>
-      <input
-        type="tel"
-        id="phone"
-        placeholder="Enter your registered phone number"
-        autocomplete="tel"
-        required
-      >
-    </div>
+        <div class="field">
+            <label for="phone">Phone Number</label>
+            <input
+                type="tel"
+                id="phone"
+                placeholder="Enter your phone number"
+                autocomplete="tel"
+                required
+            >
+        </div>
 
-    <div class="field">
-      <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
-        placeholder="Enter your password"
-        autocomplete="current-password"
-        required
-      >
-    </div>
+        <div class="field">
+            <label for="password">Password</label>
 
-    <button type="submit" id="loginButton">
-      Login
-    </button>
+            <div class="password-wrap">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
 
-  </form>
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword()"
+                >Show</button>
+            </div>
+        </div>
 
-  <div class="footer">
-    Don't have an account?
-    <a href="/register.html">Create Account</a>
-  </div>
+        <a href="/forgot-password.html" class="forgot">
+            Forgot Password?
+        </a>
+
+        <button type="submit" class="submit-btn" id="loginBtn">
+            Login
+        </button>
+
+    </form>
+
+    <p class="bottom-text">
+        Don't have an account?
+        <a href="/register.html">Create Account</a>
+    </p>
 
 </div>
 
 <script>
-const form = document.getElementById("loginForm");
-const button = document.getElementById("loginButton");
-const message = document.getElementById("message");
+function togglePassword() {
+    const password = document.getElementById("password");
+    const button = document.querySelector(".toggle-password");
 
-function showMessage(text,type){
-  message.textContent = text;
-  message.className = "message " + type;
+    if (password.type === "password") {
+        password.type = "text";
+        button.textContent = "Hide";
+    } else {
+        password.type = "password";
+        button.textContent = "Show";
+    }
 }
 
-form.addEventListener("submit",async function(event){
-  event.preventDefault();
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginBtn = document.getElementById("loginBtn");
 
-  const phone = document.getElementById("phone").value.trim();
-  const password = document.getElementById("password").value;
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "message " + type;
+}
 
-  if(!phone || !password){
-    showMessage("Please enter your phone number and password.","error");
-    return;
-  }
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-  button.disabled = true;
-  button.textContent = "Logging in...";
+    const phone = document.getElementById("phone").value.trim();
+    const password = document.getElementById("password").value;
 
-  try{
-    const response = await fetch("/api/auth/login",{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body:JSON.stringify({
-        phone,
-        password
-      })
-    });
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Logging in...";
+    message.className = "message";
 
-    let result;
+    try {
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                phone,
+                password
+            })
+        });
 
-    try{
-      result = await response.json();
-    }catch{
-      throw new Error("The server returned an invalid response.");
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.token) {
+            throw new Error(result.message || result.error || "Login failed. Check your details and try again.");
+        }
+
+        localStorage.setItem("myVtuToken", result.token);
+        localStorage.setItem("myvtu_user", JSON.stringify(result.user || {}));
+        localStorage.setItem("myvtu_name", result.user?.fullName || "");
+        localStorage.setItem("myvtu_email", result.user?.email || "");
+        localStorage.setItem(
+            "myvtu_phone",
+            result.user?.phoneNumber || result.user?.phone || phone
+        );
+
+        showMessage("Login successful. Opening your dashboard...", "success");
+
+        window.location.href = "/dashboard.html";
+
+    } catch (error) {
+        showMessage(error.message || "Unable to connect. Please try again.", "error");
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login";
     }
-
-    if(!response.ok || !result.success){
-      throw new Error(result.message || "Login failed. Check your details.");
-    }
-
-    if(!result.token){
-      throw new Error("The server did not return a login session. Please contact support.");
-    }
-
-    localStorage.setItem("myVtuToken",result.token);
-
-    if(result.user){
-      localStorage.setItem("myvtu_user",JSON.stringify(result.user));
-      localStorage.setItem("myvtu_name",result.user.fullName || "");
-      localStorage.setItem("myvtu_email",result.user.email || "");
-      localStorage.setItem("myvtu_phone",result.user.phoneNumber || result.user.phone || "");
-    }
-
-    showMessage("Login successful. Opening your dashboard...","success");
-
-    setTimeout(function(){
-      window.location.href="/dashboard.html";
-    },800);
-
-  }catch(error){
-    showMessage(
-      error.message || "Unable to connect to My VTU. Please try again.",
-      "error"
-    );
-
-    button.disabled = false;
-    button.textContent = "Login";
-  }
 });
 </script>
 
 </body>
-          </html>
-    
+  </html>
+  
