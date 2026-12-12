@@ -9,196 +9,133 @@
 
 <style>
 * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-    min-height: 100vh;
-    background: linear-gradient(145deg, #edf4ff, #ffffff);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 22px 15px;
-    color: #17243a;
+  font-family: Arial, sans-serif;
+  background: #f3f6fc;
+  color: #172033;
+  min-height: 100vh;
+  padding: 25px 15px;
 }
 
 .container {
-    width: 100%;
-    max-width: 440px;
-    background: #fff;
-    padding: 30px 23px;
-    border-radius: 20px;
-    box-shadow: 0 12px 40px rgba(0, 45, 120, .10);
+  width: 100%;
+  max-width: 440px;
+  margin: 25px auto;
+  background: #fff;
+  padding: 28px 22px;
+  border-radius: 16px;
+  box-shadow: 0 5px 25px rgba(0,0,0,.07);
 }
 
 .logo {
-    text-align: center;
-    margin-bottom: 25px;
-}
-
-.logo-icon {
-    width: 55px;
-    height: 55px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #0879ff, #0646b8);
-    color: white;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 25px;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.logo h1 {
-    color: #0759db;
-    font-size: 25px;
-}
-
-.logo p {
-    color: #778399;
-    font-size: 13px;
-    margin-top: 6px;
-}
-
-h2 {
-    font-size: 21px;
-    margin-bottom: 7px;
+  text-align: center;
+  color: #0759db;
+  font-size: 29px;
+  font-weight: bold;
+  margin-bottom: 8px;
 }
 
 .subtitle {
-    color: #7b8799;
-    font-size: 13px;
-    line-height: 1.5;
-    margin-bottom: 23px;
+  text-align: center;
+  color: #687386;
+  font-size: 14px;
+  margin-bottom: 27px;
+}
+
+h2 {
+  text-align: center;
+  font-size: 22px;
+  margin-bottom: 22px;
 }
 
 .field {
-    margin-bottom: 16px;
+  margin-bottom: 17px;
 }
 
 label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 8px;
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 7px;
 }
 
 input {
-    width: 100%;
-    height: 49px;
-    padding: 0 14px;
-    border: 1px solid #dce3ed;
-    border-radius: 11px;
-    outline: none;
-    font-size: 15px;
-    background: #fbfcff;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d9e0eb;
+  border-radius: 9px;
+  font-size: 15px;
+  outline: none;
+  background: #fff;
 }
 
 input:focus {
-    border-color: #0759db;
-    box-shadow: 0 0 0 3px rgba(7, 89, 219, .08);
-}
-
-.password-wrap {
-    position: relative;
-}
-
-.password-wrap input {
-    padding-right: 65px;
-}
-
-.show-password {
-    position: absolute;
-    right: 13px;
-    top: 16px;
-    color: #0759db;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
+  border-color: #0759db;
+  box-shadow: 0 0 0 2px rgba(7,89,219,.10);
 }
 
 button {
-    width: 100%;
-    height: 50px;
-    border: none;
-    border-radius: 11px;
-    background: linear-gradient(110deg, #0879ff, #0648bd);
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 8px;
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg,#0759db,#0645ae);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
 }
 
 button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
+  opacity: .6;
+  cursor: not-allowed;
 }
 
 .message {
-    display: none;
-    padding: 12px;
-    margin-bottom: 16px;
-    border-radius: 9px;
-    font-size: 13px;
-    line-height: 1.5;
+  display: none;
+  padding: 12px;
+  margin-bottom: 17px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .error {
-    display: block;
-    color: #b42318;
-    background: #fff0ef;
+  display: block;
+  color: #a32121;
+  background: #fff0f0;
 }
 
 .success {
-    display: block;
-    color: #087443;
-    background: #eafaf1;
+  display: block;
+  color: #0759a8;
+  background: #edf5ff;
 }
 
 .footer {
-    text-align: center;
-    font-size: 13px;
-    color: #778399;
-    margin-top: 22px;
+  text-align: center;
+  font-size: 14px;
+  margin-top: 22px;
+  color: #687386;
 }
 
-.footer a {
-    color: #0759db;
-    text-decoration: none;
-    font-weight: bold;
+a {
+  color: #0759db;
+  font-weight: bold;
+  text-decoration: none;
 }
 
-.otp-input {
-    text-align: center;
-    font-size: 25px;
-    letter-spacing: 10px;
-    font-weight: bold;
-}
-
-.resend {
-    text-align: center;
-    margin-top: 18px;
-    font-size: 13px;
-    color: #778399;
-}
-
-.resend button {
-    width: auto;
-    height: auto;
-    background: none;
-    color: #0759db;
-    margin: 0;
-    padding: 5px;
-    font-size: 13px;
-}
-
-.hidden {
-    display: none;
+.note {
+  text-align: center;
+  font-size: 12px;
+  color: #7b8493;
+  margin-top: 17px;
 }
 </style>
 </head>
@@ -207,301 +144,190 @@ button:disabled {
 
 <div class="container">
 
-    <div class="logo">
-        <div class="logo-icon">M</div>
-        <h1>My VTU</h1>
-        <p>Fast, easy and reliable digital services</p>
+  <div class="logo">My VTU</div>
+  <div class="subtitle">Fast, reliable digital services</div>
+
+  <h2>Create Your Account</h2>
+
+  <div id="message" class="message" role="alert"></div>
+
+  <form id="registerForm">
+
+    <div class="field">
+      <label for="fullName">Full Name</label>
+      <input
+        type="text"
+        id="fullName"
+        name="fullName"
+        placeholder="Enter your full name"
+        minlength="2"
+        maxlength="80"
+        autocomplete="name"
+        required
+      >
     </div>
 
-    <div id="registerSection">
-        <h2>Create your account</h2>
-        <p class="subtitle">Enter your details to get started with My VTU.</p>
-
-        <div id="registerMessage" class="message"></div>
-
-        <form id="registerForm">
-
-            <div class="field">
-                <label for="fullName">Full name</label>
-                <input id="fullName" type="text"
-                    placeholder="Enter your full name" required>
-            </div>
-
-            <div class="field">
-                <label for="email">Email address</label>
-                <input id="email" type="email"
-                    placeholder="Enter your email address" required>
-            </div>
-
-            <div class="field">
-                <label for="phone">Phone number</label>
-                <input id="phone" type="tel"
-                    placeholder="08012345678" required>
-            </div>
-
-            <div class="field">
-                <label for="password">Password</label>
-                <div class="password-wrap">
-                    <input id="password" type="password"
-                        placeholder="Create a password" minlength="6" required>
-                    <span class="show-password"
-                        onclick="togglePassword('password', this)">Show</span>
-                </div>
-            </div>
-
-            <div class="field">
-                <label for="confirmPassword">Confirm password</label>
-                <div class="password-wrap">
-                    <input id="confirmPassword" type="password"
-                        placeholder="Enter password again" minlength="6" required>
-                    <span class="show-password"
-                        onclick="togglePassword('confirmPassword', this)">Show</span>
-                </div>
-            </div>
-
-            <button type="submit" id="registerButton">
-                Create Account
-            </button>
-        </form>
-
-        <div class="footer">
-            Already have an account?
-            <a href="login.html">Login</a>
-        </div>
+    <div class="field">
+      <label for="email">Email Address</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="Enter your email address"
+        autocomplete="email"
+        required
+      >
     </div>
 
-    <div id="otpSection" class="hidden">
-        <h2>Verify your email</h2>
-        <p class="subtitle">
-            We've sent a six-digit verification code to
-            <strong id="emailDisplay"></strong>.
-            Enter the code below to complete your registration.
-        </p>
-
-        <div id="otpMessage" class="message"></div>
-
-        <form id="otpForm">
-            <div class="field">
-                <label for="otp">Six-digit verification code</label>
-                <input id="otp" class="otp-input" type="text"
-                    inputmode="numeric" maxlength="6"
-                    placeholder="000000" required>
-            </div>
-
-            <button type="submit" id="verifyButton">
-                Verify Email
-            </button>
-        </form>
-
-        <div class="resend">
-            Didn't receive the code?
-            <button type="button" id="resendButton">
-                Resend OTP
-            </button>
-        </div>
+    <div class="field">
+      <label for="phoneNumber">Phone Number</label>
+      <input
+        type="tel"
+        id="phoneNumber"
+        name="phoneNumber"
+        placeholder="e.g. 08012345678"
+        autocomplete="tel"
+        required
+      >
     </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Create a password"
+        minlength="8"
+        maxlength="72"
+        autocomplete="new-password"
+        required
+      >
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">Confirm Password</label>
+      <input
+        type="password"
+        id="confirmPassword"
+        name="confirmPassword"
+        placeholder="Enter password again"
+        minlength="8"
+        maxlength="72"
+        autocomplete="new-password"
+        required
+      >
+    </div>
+
+    <button type="submit" id="registerButton">
+      Create Account
+    </button>
+
+  </form>
+
+  <div class="footer">
+    Already have an account?
+    <a href="/login.html">Login</a>
+  </div>
+
+  <div class="note">
+    Your information is protected by My VTU.
+  </div>
 
 </div>
 
 <script>
-/*
- If your backend is hosted on a separate domain,
- replace the empty value below with your backend URL.
- Do not include a trailing slash.
-*/
-const API_BASE = "";
+const form = document.getElementById("registerForm");
+const button = document.getElementById("registerButton");
+const message = document.getElementById("message");
 
-const registerSection = document.getElementById("registerSection");
-const otpSection = document.getElementById("otpSection");
-
-const registerMessage = document.getElementById("registerMessage");
-const otpMessage = document.getElementById("otpMessage");
-
-let registrationEmail = "";
-let resendAvailable = true;
-
-function togglePassword(id, element) {
-    const field = document.getElementById(id);
-
-    if (field.type === "password") {
-        field.type = "text";
-        element.textContent = "Hide";
-    } else {
-        field.type = "password";
-        element.textContent = "Show";
-    }
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = "message " + type;
 }
 
-function showMessage(element, message, type) {
-    element.textContent = message;
-    element.className = "message " + type;
-}
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-async function apiRequest(endpoint, data) {
-    const response = await fetch(API_BASE + endpoint, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
+  const fullName = document.getElementById("fullName").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const phoneNumber = document.getElementById("phoneNumber").value.trim();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (fullName.length < 2) {
+    showMessage("Please enter your full name.", "error");
+    return;
+  }
+
+  if (password.length < 8 || password.length > 72) {
+    showMessage("Password must be between 8 and 72 characters.", "error");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("Your passwords do not match.", "error");
+    return;
+  }
+
+  const referralCode =
+    new URLSearchParams(window.location.search).get("ref") || "";
+
+  button.disabled = true;
+  button.textContent = "Please wait...";
+  message.className = "message";
+  message.textContent = "";
+
+  try {
+    const response = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        fullName,
+        email,
+        phoneNumber,
+        password,
+        confirmPassword,
+        referralCode
+      })
     });
 
-    const result = await response.json().catch(() => ({}));
+    const result = await response.json();
 
-    if (!response.ok) {
-        throw new Error(result.message || result.error ||
-            "Something went wrong. Please try again.");
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Registration could not be completed."
+      );
     }
 
-    return result;
-}
+    sessionStorage.setItem("myVtuPendingEmail", email);
 
-document.getElementById("registerForm").addEventListener("submit",
-async function(event) {
-    event.preventDefault();
+    showMessage(
+      result.message || "Registration details accepted. Continue to email verification.",
+      "success"
+    );
 
-    const fullName = document.getElementById("fullName").value.trim();
-    const email = document.getElementById("email").value.trim().toLowerCase();
-    const phone = document.getElementById("phone").value.trim();
-    const password = document.getElementById("password").value;
-    const confirmPassword =
-        document.getElementById("confirmPassword").value;
+    button.textContent = "OTP Requested";
 
-    const button = document.getElementById("registerButton");
+    setTimeout(function() {
+      window.location.href =
+        "/verify-otp.html?email=" + encodeURIComponent(email);
+    }, 1200);
 
-    if (password.length < 6) {
-        showMessage(registerMessage,
-            "Your password must contain at least 6 characters.", "error");
-        return;
-    }
+  } catch (error) {
+    showMessage(
+      error.message || "Unable to connect to My VTU. Please try again.",
+      "error"
+    );
 
-    if (password !== confirmPassword) {
-        showMessage(registerMessage,
-            "Your passwords do not match.", "error");
-        return;
-    }
-
-    if (!fullName || !email || !phone) {
-        showMessage(registerMessage,
-            "Please complete all the fields.", "error");
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Sending verification code...";
-
-    try {
-        const params = new URLSearchParams(window.location.search);
-        const referralCode = params.get("ref") || "";
-
-        const result = await apiRequest("/api/auth/register", {
-            fullName,
-            email,
-            phone,
-            password,
-            referralCode
-        });
-
-        registrationEmail = email;
-        document.getElementById("emailDisplay").textContent = email;
-
-        registerSection.classList.add("hidden");
-        otpSection.classList.remove("hidden");
-
-        showMessage(otpMessage,
-            result.message || "Verification code sent. Check your email.",
-            "success");
-
-    } catch (error) {
-        showMessage(registerMessage, error.message, "error");
-    } finally {
-        button.disabled = false;
-        button.textContent = "Create Account";
-    }
-});
-
-document.getElementById("otpForm").addEventListener("submit",
-async function(event) {
-    event.preventDefault();
-
-    const otp = document.getElementById("otp").value.trim();
-    const button = document.getElementById("verifyButton");
-
-    if (!/^[0-9]{6}$/.test(otp)) {
-        showMessage(otpMessage,
-            "Please enter the six-digit code.", "error");
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Verifying...";
-
-    try {
-        await apiRequest("/api/auth/register/verify", {
-            email: registrationEmail,
-            otp
-        });
-
-        showMessage(otpMessage,
-            "Your email has been verified. Your account is ready. Please log in.",
-            "success");
-
-        button.textContent = "Verified";
-
-        setTimeout(function() {
-            window.location.href = "login.html";
-        }, 1800);
-
-    } catch (error) {
-        showMessage(otpMessage, error.message, "error");
-        button.disabled = false;
-        button.textContent = "Verify Email";
-    }
-});
-
-document.getElementById("resendButton").addEventListener("click",
-async function() {
-    const button = this;
-
-    if (!registrationEmail || !resendAvailable) return;
-
-    resendAvailable = false;
-    button.disabled = true;
-    button.textContent = "Sending...";
-
-    try {
-        const result = await apiRequest("/api/auth/register/resend", {
-            email: registrationEmail
-        });
-
-        showMessage(otpMessage,
-            result.message || "A new verification code has been sent.",
-            "success");
-
-        let seconds = 60;
-        button.textContent = "Wait " + seconds + "s";
-
-        const countdown = setInterval(function() {
-            seconds--;
-            button.textContent = "Wait " + seconds + "s";
-
-            if (seconds <= 0) {
-                clearInterval(countdown);
-                button.disabled = false;
-                button.textContent = "Resend OTP";
-                resendAvailable = true;
-            }
-        }, 1000);
-
-    } catch (error) {
-        showMessage(otpMessage, error.message, "error");
-        button.disabled = false;
-        button.textContent = "Resend OTP";
-        resendAvailable = true;
-    }
+    button.disabled = false;
+    button.textContent = "Create Account";
+  }
 });
 </script>
 
 </body>
-                        </html>
+    </html>
     
