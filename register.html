@@ -9,133 +9,150 @@
 
 <style>
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background: #f3f6fc;
-  color: #172033;
-  min-height: 100vh;
-  padding: 25px 15px;
+    font-family: Arial, sans-serif;
+    background: #f3f6fc;
+    color: #172033;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
 }
 
 .container {
-  width: 100%;
-  max-width: 440px;
-  margin: 25px auto;
-  background: #fff;
-  padding: 28px 22px;
-  border-radius: 16px;
-  box-shadow: 0 5px 25px rgba(0,0,0,.07);
+    width: 100%;
+    max-width: 430px;
+    background: #fff;
+    padding: 30px 24px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
 }
 
 .logo {
-  text-align: center;
-  color: #0759db;
-  font-size: 29px;
-  font-weight: bold;
-  margin-bottom: 8px;
+    text-align: center;
+    color: #0759db;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 8px;
 }
 
 .subtitle {
-  text-align: center;
-  color: #687386;
-  font-size: 14px;
-  margin-bottom: 27px;
+    text-align: center;
+    color: #667085;
+    margin-bottom: 25px;
+    font-size: 14px;
 }
 
 h2 {
-  text-align: center;
-  font-size: 22px;
-  margin-bottom: 22px;
+    font-size: 22px;
+    margin-bottom: 20px;
+    text-align: center;
 }
 
 .field {
-  margin-bottom: 17px;
+    margin-bottom: 16px;
 }
 
 label {
-  display: block;
-  font-size: 14px;
-  font-weight: bold;
-  margin-bottom: 7px;
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 7px;
 }
 
 input {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #d9e0eb;
-  border-radius: 9px;
-  font-size: 15px;
-  outline: none;
-  background: #fff;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d6dce8;
+    border-radius: 9px;
+    outline: none;
+    font-size: 15px;
+    background: #fff;
 }
 
 input:focus {
-  border-color: #0759db;
-  box-shadow: 0 0 0 2px rgba(7,89,219,.10);
+    border-color: #0759db;
+    box-shadow: 0 0 0 2px rgba(7,89,219,0.10);
 }
 
-button {
-  width: 100%;
-  padding: 15px;
-  border: none;
-  border-radius: 9px;
-  background: linear-gradient(135deg,#0759db,#0645ae);
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 8px;
+.password-wrap {
+    position: relative;
 }
 
-button:disabled {
-  opacity: .6;
-  cursor: not-allowed;
+.password-wrap input {
+    padding-right: 65px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #0759db;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 8px;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0759db, #0755c9);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .message {
-  display: none;
-  padding: 12px;
-  margin-bottom: 17px;
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.5;
+    display: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
-.error {
-  display: block;
-  color: #a32121;
-  background: #fff0f0;
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #c62828;
 }
 
-.success {
-  display: block;
-  color: #0759a8;
-  background: #edf5ff;
+.message.success {
+    display: block;
+    background: #eaf7ef;
+    color: #16743b;
 }
 
-.footer {
-  text-align: center;
-  font-size: 14px;
-  margin-top: 22px;
-  color: #687386;
+.bottom-text {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #667085;
 }
 
-a {
-  color: #0759db;
-  font-weight: bold;
-  text-decoration: none;
-}
-
-.note {
-  text-align: center;
-  font-size: 12px;
-  color: #7b8493;
-  margin-top: 17px;
+.bottom-text a {
+    color: #0759db;
+    font-weight: bold;
+    text-decoration: none;
 }
 </style>
 </head>
@@ -144,190 +161,191 @@ a {
 
 <div class="container">
 
-  <div class="logo">My VTU</div>
-  <div class="subtitle">Fast, reliable digital services</div>
+    <div class="logo">My VTU</div>
+    <p class="subtitle">Create your account and get started</p>
 
-  <h2>Create Your Account</h2>
+    <h2>Create Account</h2>
 
-  <div id="message" class="message" role="alert"></div>
+    <div id="message" class="message"></div>
 
-  <form id="registerForm">
+    <form id="registerForm">
 
-    <div class="field">
-      <label for="fullName">Full Name</label>
-      <input
-        type="text"
-        id="fullName"
-        name="fullName"
-        placeholder="Enter your full name"
-        minlength="2"
-        maxlength="80"
-        autocomplete="name"
-        required
-      >
-    </div>
+        <div class="field">
+            <label for="fullName">Full Name</label>
+            <input
+                type="text"
+                id="fullName"
+                placeholder="Enter your full name"
+                autocomplete="name"
+                required
+            >
+        </div>
 
-    <div class="field">
-      <label for="email">Email Address</label>
-      <input
-        type="email"
-        id="email"
-        name="email"
-        placeholder="Enter your email address"
-        autocomplete="email"
-        required
-      >
-    </div>
+        <div class="field">
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email address"
+                autocomplete="email"
+                required
+            >
+        </div>
 
-    <div class="field">
-      <label for="phoneNumber">Phone Number</label>
-      <input
-        type="tel"
-        id="phoneNumber"
-        name="phoneNumber"
-        placeholder="e.g. 08012345678"
-        autocomplete="tel"
-        required
-      >
-    </div>
+        <div class="field">
+            <label for="phoneNumber">Phone Number</label>
+            <input
+                type="tel"
+                id="phoneNumber"
+                placeholder="Enter your phone number"
+                autocomplete="tel"
+                required
+            >
+        </div>
 
-    <div class="field">
-      <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
-        name="password"
-        placeholder="Create a password"
-        minlength="8"
-        maxlength="72"
-        autocomplete="new-password"
-        required
-      >
-    </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create a password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    maxlength="72"
+                    required
+                >
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('password', this)"
+                >Show</button>
+            </div>
+        </div>
 
-    <div class="field">
-      <label for="confirmPassword">Confirm Password</label>
-      <input
-        type="password"
-        id="confirmPassword"
-        name="confirmPassword"
-        placeholder="Enter password again"
-        minlength="8"
-        maxlength="72"
-        autocomplete="new-password"
-        required
-      >
-    </div>
+        <div class="field">
+            <label for="confirmPassword">Confirm Password</label>
+            <div class="password-wrap">
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Confirm your password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    maxlength="72"
+                    required
+                >
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('confirmPassword', this)"
+                >Show</button>
+            </div>
+        </div>
 
-    <button type="submit" id="registerButton">
-      Create Account
-    </button>
+        <button type="submit" class="submit-btn" id="submitBtn">
+            Create Account
+        </button>
 
-  </form>
+    </form>
 
-  <div class="footer">
-    Already have an account?
-    <a href="/login.html">Login</a>
-  </div>
-
-  <div class="note">
-    Your information is protected by My VTU.
-  </div>
+    <p class="bottom-text">
+        Already have an account?
+        <a href="/login.html">Login</a>
+    </p>
 
 </div>
 
 <script>
+function togglePassword(inputId, button) {
+    const input = document.getElementById(inputId);
+
+    if (input.type === "password") {
+        input.type = "text";
+        button.textContent = "Hide";
+    } else {
+        input.type = "password";
+        button.textContent = "Show";
+    }
+}
+
 const form = document.getElementById("registerForm");
-const button = document.getElementById("registerButton");
 const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
 
 function showMessage(text, type) {
-  message.textContent = text;
-  message.className = "message " + type;
+    message.textContent = text;
+    message.className = "message " + type;
 }
 
 form.addEventListener("submit", async function(event) {
-  event.preventDefault();
+    event.preventDefault();
 
-  const fullName = document.getElementById("fullName").value.trim();
-  const email = document.getElementById("email").value.trim().toLowerCase();
-  const phoneNumber = document.getElementById("phoneNumber").value.trim();
-  const password = document.getElementById("password").value;
-  const confirmPassword = document.getElementById("confirmPassword").value;
+    const fullName = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const phoneNumber = document.getElementById("phoneNumber").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
 
-  if (fullName.length < 2) {
-    showMessage("Please enter your full name.", "error");
-    return;
-  }
-
-  if (password.length < 8 || password.length > 72) {
-    showMessage("Password must be between 8 and 72 characters.", "error");
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    showMessage("Your passwords do not match.", "error");
-    return;
-  }
-
-  const referralCode =
-    new URLSearchParams(window.location.search).get("ref") || "";
-
-  button.disabled = true;
-  button.textContent = "Please wait...";
-  message.className = "message";
-  message.textContent = "";
-
-  try {
-    const response = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        fullName,
-        email,
-        phoneNumber,
-        password,
-        confirmPassword,
-        referralCode
-      })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || "Registration could not be completed."
-      );
+    if (password.length < 8) {
+        showMessage("Password must contain at least 8 characters.", "error");
+        return;
     }
 
-    sessionStorage.setItem("myVtuPendingEmail", email);
+    if (password !== confirmPassword) {
+        showMessage("Passwords do not match.", "error");
+        return;
+    }
 
-    showMessage(
-      result.message || "Registration details accepted. Continue to email verification.",
-      "success"
-    );
+    const referralCode = new URLSearchParams(window.location.search).get("ref") || "";
 
-    button.textContent = "OTP Requested";
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Creating Account...";
+    message.className = "message";
 
-    setTimeout(function() {
-      window.location.href =
-        "/verify-otp.html?email=" + encodeURIComponent(email);
-    }, 1200);
+    try {
+        const response = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                fullName,
+                email,
+                phoneNumber,
+                password,
+                confirmPassword,
+                referralCode
+            })
+        });
 
-  } catch (error) {
-    showMessage(
-      error.message || "Unable to connect to My VTU. Please try again.",
-      "error"
-    );
+        const result = await response.json();
 
-    button.disabled = false;
-    button.textContent = "Create Account";
-  }
+        if (!response.ok || result.success === false) {
+            throw new Error(result.message || result.error || "Registration failed. Please try again.");
+        }
+
+        sessionStorage.setItem("myVtuPendingEmail", email);
+
+        showMessage(
+            result.message || "Registration started. Check your email for the OTP.",
+            "success"
+        );
+
+        submitBtn.textContent = "Continue to OTP...";
+
+        setTimeout(function() {
+            window.location.href = "/verify-otp.html?email=" + encodeURIComponent(email);
+        }, 1200);
+
+    } catch (error) {
+        showMessage(error.message || "Unable to connect. Please try again.", "error");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create Account";
+    }
 });
 </script>
 
 </body>
-    </html>
-    
+              </html>
+                  
