@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FREE 5GB DATA</title>
+</head>
+<body style="margin:0;font-family:Arial;background:#f5f5f5;padding-bottom:80px;">
+
+<!-- COUNTDOWN -->
+<div style="position:sticky;top:0;z-index:1000;background:#FF0000;color:white;padding:14px;font-weight:bold;text-align:center;">
+  ⏰ HURRY! 5GB Gift go close in:<br>
+  <span id="countdown" style="font-size:22px;">10 Days : 00 Hrs : 00 Mins : 00 Secs</span>
+</div>
+
+<!-- DESCRIPTION - NO HOW TO CLAIM -->
+<div style="text-align:center;padding:15px;background:white;">
+  <div style="background:#FFC107;display:inline-block;padding:5px 12px;border-radius:50px;font-size:12px;font-weight:bold;">NEW YEAR GIFT 🎁</div>
+  <h2 style="margin:10px 0 5px;">FREE 5GB DATA FOR NIGERIANS!</h2>
+  <p style="color:#666;margin:0;">Claim Your 5GB Now!</p>
+  <p style="font-size:14px;color:#444;line-height:1.6;margin:12px 10px 0;">
+    🎉 <b>New Year Special Gift For All Nigerians!</b><br>
+    We dey give FREE 5GB Data to celebrate New Year with you. E dey work for MTN, Airtel, Glo and 9mobile.
+  </p>
+</div>
+
+<!-- NUMBER + SAVE -->
+<div style="background:white;margin:15px;padding:15px;border-radius:10px;">
+  <h3 style="margin-top:0;">Claim Your 5GB</h3>
+  <input id="phone" placeholder="Phone Number e.g 0916..." maxlength="11" oninput="detectNetwork()" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:16px;">
+  <p id="autoNetwork" style="font-size:14px;color:#0a7a2e;font-weight:bold;">Network go show here automatically...</p>
+  <input type="hidden" id="network" value="">
+  <button id="saveBtn" onclick="saveNumber()" style="width:100%;background:#25D366;color:white;padding:14px;border:none;border-radius:50px;font-weight:bold;font-size:16px;">SAVE ✅</button>
+  <p id="notSavedMsg" style="display:none;color:red;font-size:13px;text-align:center;"></p>
+</div>
+
+<!-- UNLOCK - ONLY AFTER 3 SHARES -->
+<div id="unlockBox" style="display:none;background:white;margin:15px;padding:15px;border-radius:10px;text-align:center;">
+  <p style="color:green;font-weight:bold;font-size:17px;">✅ SAVE CONFIRMED: <span id="verifiedInfo"></span></p>
+  <p style="font-size:13px;color:#666;">You don share to 15 people, your 5GB don ready soon!</p>
+  <a href="#" style="display:block;background:#FFC107;color:black;padding:14px;border-radius:50px;text-decoration:none;font-weight:bold;">UNLOCK MY 5GB 📶</a>
+</div>
+
+<!-- SHARE POP-UP - FOR MIDDLE, NOT BOTTOM -->
+<div id="shareSection" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;padding:15px;box-sizing:border-box;">
+  <div style="background:white;width:100%;max-width:380px;padding:20px;border-radius:20px;text-align:center;">
+    <h3 style="margin:0 0 10px;">🎉 Share The Offer</h3>
+    <p id="shareCount" style="font-weight:bold;margin:5px 0;">0 / 3 Shares Done — 0 / 15 People</p>
+    <div style="background:#eee;border-radius:50px;height:10px;overflow:hidden;"><div id="progressBar" style="background:#25D366;height:100%;width:0%;"></div></div>
+    <p style="font-size:13px;color:#666;">Share the offer to 5 people</p>
+    <button onclick="shareNow('whatsapp')" style="width:100%;background:#25D366;color:white;padding:13px;border:none;border-radius:50px;font-weight:bold;margin:5px 0;">SHARE ON WHATSAPP 📲</button>
+    <button onclick="shareNow('messenger')" style="width:100%;background:#0084FF;color:white;padding:13px;border:none;border-radius:50px;font-weight:bold;margin:5px 0;">SHARE ON MESSENGER 💬</button>
+    <p id="saveStatus" style="font-size:13px;color:#888;">Choose one to share...</p>
+    <button id="confirmBtn" onclick="confirmShare()" style="display:none;width:100%;background:#0a7a2e;color:white;padding:13px;border:none;border-radius:50px;font-weight:bold;margin:5px 0;">I DON SHARE — CONFIRM ✅</button>
+    <button onclick="closePopup()" style="background:none;border:none;color:#999;font-size:13px;margin-top:5px;">Close ✕</button>
+  </div>
+</div>
+
+<!-- AD - DOUBLE SIZE - 2X -->
+<div style="position:fixed;bottom:0;left:0;width:100%;background:#fff;border-top:1px solid #ddd;z-index:9998;text-align:center;padding:6px 0 8px 0;">
+  <div style="font-size:10px;color:#999;letter-spacing:1px;line-height:1;">ADVERTISEMENT</div>
+  <div style="font-size:15px;font-weight:bold;color:#333;line-height:1.4;padding:10px 10px;background:#f0f0f0;margin:5px 10px;border-radius:8px;min-height:50px;display:flex;align-items:center;justify-content:center;">
+    📢 Your AdSense Ad Go Show Here
+  </div>
+</div>
+<div style="height:70px;"></div>
+
+<script>
+// COUNTDOWN 10 DAYS
+let totalSeconds; let savedEnd=localStorage.getItem('gift_end_time'); let now=Date.now();
+if(savedEnd && parseInt(savedEnd)>now){ totalSeconds=Math.floor((parseInt(savedEnd)-now)/1000); } else { totalSeconds=10*24*60*60; localStorage.setItem('gift_end_time', now+totalSeconds*1000); }
+function updateCountdown(){
+  let d=Math.floor(totalSeconds/86400); let h=Math.floor((totalSeconds%86400)/3600); let m=Math.floor((totalSeconds%3600)/60); let s=totalSeconds%60;
+  document.getElementById('countdown').innerText=String(d).padStart(2,'0')+' Days : '+String(h).padStart(2,'0')+' Hrs : '+String(m).padStart(2,'0')+' Mins : '+String(s).padStart(2,'0')+' Secs';
+  if(totalSeconds<=0){ document.getElementById('countdown').innerText='TIME DON FINISH'; clearInterval(timer); return; } totalSeconds--;
+}
+updateCountdown(); let timer=setInterval(updateCountdown,1000);
+
+let shares = parseInt(localStorage.getItem('my_shares') || '0');
+let savedPhone = localStorage.getItem('my_phone') || '';
+let savedNet = localStorage.getItem('my_network') || '';
+let pendingShare = false;
+let waitingReturn = false;
+
+window.onload = function(){
+  if(savedPhone){
+    document.getElementById('phone').value = savedPhone;
+    document.getElementById('network').value = savedNet;
+    document.getElementById('autoNetwork').innerText = savedNet;
+    document.getElementById('verifiedInfo').innerText = savedPhone + ' - ' + savedNet;
+    document.getElementById('saveBtn').innerText = 'SAVED — NOW SHARE BELOW 👇';
+    updateProgress();
+    if(shares >= 3){ document.getElementById('unlockBox').style.display = 'block'; }
+  }
+};
+
+function updateProgress(){
+  document.getElementById('shareCount').innerText = shares + ' / 3 Shares Done — ' + (shares*5) + ' / 15 People';
+  document.getElementById('progressBar').style.width = (shares*33.33) + '%';
+}
+
+function detectNetwork(){
+  let phone = document.getElementById('phone').value;
+  if(phone.length >= 4){
+    let pre = phone.substring(0,4);
+    let map = {'0803':'MTN','0806':'MTN','0813':'MTN','0816':'MTN','0810':'MTN','0814':'MTN','0903':'MTN','0906':'MTN','0913':'MTN','0916':'MTN','0703':'MTN','0706':'MTN','0805':'Glo','0807':'Glo','0815':'Glo','0811':'Glo','0905':'Glo','0802':'Airtel','0808':'Airtel','0812':'Airtel','0701':'Airtel','0902':'Airtel','0907':'Airtel','0809':'9mobile','0817':'9mobile','0818':'9mobile','0909':'9mobile'};
+    if(map[pre]){ document.getElementById('network').value = map[pre]; document.getElementById('autoNetwork').innerText = map[pre]; }
+  }
+}
+
+function saveNumber(){
+  let phone = document.getElementById('phone').value;
+  let net = document.getElementById('network').value;
+  if(phone.length < 10 || !net){ alert('Put correct number first'); return; }
+  localStorage.setItem('my_phone', phone);
+  localStorage.setItem('my_network', net);
+  document.getElementById('verifiedInfo').innerText = phone + ' - ' + net;
+  document.getElementById('shareSection').style.display = 'flex';
+  document.getElementById('saveBtn').innerText = 'SAVED — NOW SHARE BELOW 👇';
+  document.getElementById('notSavedMsg').style.display = 'block';
+}
+
+function closePopup(){
+  document.getElementById('shareSection').style.display = 'none';
+}
+
+function shareNow(app){
+  let myLink = "YOUR-LINK-HERE";
+  let text = encodeURIComponent('📶 I just claimed my FREE 5GB Data! Claim yours here: ' + myLink);
+
+  if(app === 'whatsapp'){
+    // PRESS WHATSAPP -> OPEN WHATSAPP APP STRAIGHT, NO BROWSER
+    window.location.href = 'whatsapp://send?text=' + text;
+    // If App no dey, fall back to WhatsApp Web
+    setTimeout(function(){ if(!document.hidden){ window.open('https://wa.me/?text=' + text, '_blank'); } }, 1000);
+  } else {
+    // PRESS MESSENGER -> OPEN MESSENGER APP STRAIGHT, NO BROWSER
+    window.location.href = 'fb-messenger://share?link=' + encodeURIComponent(myLink);
+    // If App no dey, fall back to Facebook share
+    setTimeout(function(){ if(!document.hidden){ window.open('https://www.facebook.com/sharer/sharer.php?u=' + myLink, '_blank'); } }, 1000);
+  }
+
+  // GO APP FIRST - LOCK CONFIRM, NO AUTO COUNT
+  pendingShare = false;
+  waitingReturn = true;
+  document.getElementById('confirmBtn').style.display = 'none';
+  document.getElementById('saveStatus').innerText = 'Go share for App first... come back, CONFIRM go show.';
+}
+
+// WHEN PERSON COME BACK FROM APP, SHOW CONFIRM
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden && waitingReturn){
+    waitingReturn = false;
+    pendingShare = true;
+    document.getElementById('confirmBtn').style.display = 'block';
+    document.getElementById('saveStatus').innerText = 'You don come back! Press CONFIRM to count this share 👇';
+  }
+});
+window.addEventListener('focus', function(){
+  if(waitingReturn){
+    waitingReturn = false;
+    pendingShare = true;
+    document.getElementById('confirmBtn').style.display = 'block';
+    document.getElementById('saveStatus').innerText = 'You don come back! Press CONFIRM to count this share 👇';
+  }
+});
+
+function confirmShare(){
+  if(!pendingShare){ alert('Press SHARE first, go App, come back'); return; }
+  pendingShare = false;
+  waitingReturn = false;
+  shares++; localStorage.setItem('my_shares', shares); updateProgress();
+  document.getElementById('notSavedMsg').style.display = 'none';
+  document.getElementById('saveStatus').innerText = '✅ Share ' + shares + ' Saved Confirmed! Press SHARE again for next one.';
+  document.getElementById('confirmBtn').style.display = 'none';
+  if(shares >= 3){
+    document.getElementById('shareSection').style.display = 'none';
+    document.getElementById('unlockBox').style.display = 'block';
+    document.getElementById('unlockBox').scrollIntoView({behavior:'smooth'});
+  }
+}
+</script>
+</body>
+</html>
